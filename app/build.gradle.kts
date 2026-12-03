@@ -1,7 +1,21 @@
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+}
+
+fun catalogUrl(property: String, fallback: String, httpsOnly: Boolean): String {
+    val value = providers.gradleProperty(property).getOrElse(fallback)
+    val uri = URI(value)
+    require(uri.host != null && uri.rawUserInfo == null && uri.rawQuery == null &&
+        uri.rawFragment == null && value.endsWith("/") &&
+        (uri.scheme == "https" || (!httpsOnly && uri.scheme == "http"))) {
+        "$property must be an absolute ${if (httpsOnly) "HTTPS" else "HTTP(S)"} base URL ending in /, without credentials/query/fragment"
+    }
+    return "\"$uri\""
 }
 
 android {
@@ -21,7 +35,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "CATALOG_BASE_URL",
+                catalogUrl("catalogDebugBaseUrl", "http://10.0.2.2:3000/", false))
+        }
         release {
+            // No production deployment is defined yet; .invalid cannot masquerade as a live API.
+            buildConfigField("String", "CATALOG_BASE_URL",
+                catalogUrl("catalogReleaseBaseUrl", "https://catalog.kontenin.invalid/", true))
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -33,6 +54,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
     sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
@@ -60,6 +82,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

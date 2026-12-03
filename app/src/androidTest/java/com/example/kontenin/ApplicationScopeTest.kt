@@ -21,6 +21,7 @@ class ApplicationScopeTest {
             scenario.onActivity { activity ->
                 assertSame(original, activity.appContainer)
                 assertSame(original.jobGateway, activity.appContainer.jobGateway)
+                assertSame(original.catalogGateway, activity.appContainer.catalogGateway)
             }
         }
     }

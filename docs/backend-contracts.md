@@ -175,3 +175,52 @@ Android memakai `10.0.2.2:<port>`; perangkat fisik memakai alamat IP LAN kompute
 yang menjalankan server dan port yang sama. Jaringan lokal/firewall harus mengizinkan
 koneksi masuk. Katalog tidak dipersist di Android dan dapat berubah setelah file
 diubah serta server direstart; nama acara job tetap menjadi data lokal.
+
+## Klien katalog Android BE-06
+
+`CatalogGateway.loadEvents(): Flow<CatalogState<List<CatalogEvent>>>` dan
+`loadEvent(id): Flow<CatalogState<CatalogEvent>>` adalah cold flow satu request per
+collection. Urutan: `Loading` → `Success(data)`, `Empty`, atau `Error(failure)`.
+`Empty` hanya untuk HTTP sukses dengan `data: []`; 404 detail tetap `Http(404)`.
+Tidak ada penyimpanan katalog ke Room, fixture pengganti kegagalan, atau retry otomatis.
+Collection baru adalah retry eksplisit. `CatalogEvent` berisi id, name, description;
+DTO mengikuti envelope BE-05, field wajib tanpa default. Unknown fields ditoleransi,
+field hilang/null, JSON rusak, nama/deskripsi tidak valid, ID duplikat dan ID detail
+yang berbeda dari permintaan menjadi `InvalidResponse`. Tidak ada hasil parsial.
+
+`CatalogFailure`: `Timeout`, `Network`, `Http(statusCode)`, `InvalidResponse`.
+Body error server tidak ditampilkan sebagai pesan UI; integrasi UI berikutnya memetakan
+tipe ini ke strings.xml. HTTP non-2xx mempertahankan status walaupun body bukan JSON.
+204/body sukses kosong adalah respons tidak valid, bukan katalog kosong.
+
+`HttpCatalogGateway` menggunakan suspend Retrofit + OkHttp + kotlinx.serialization.
+I/O/konversi berjalan pada dispatcher IO. Connect timeout 5 detik, read/write 10 detik,
+whole-call timeout 15 detik. Retry koneksi dan redirect otomatis dimatikan, sehingga
+redirect tidak menurunkan HTTPS ke HTTP. Tidak ada callback atau scope global.
+Pembatalan coroutine diteruskan ke Retrofit/OkHttp dan tidak diubah menjadi error;
+hasil diperiksa terhadap cancellation sebelum dipancarkan. Pemilik UI harus collect
+dalam lifecycle view dan membatalkan collection lama (cancelAndJoin/flatMapLatest)
+ketika mengganti ID atau melakukan retry. Gateway tidak menyimpan state bersama
+antar-request yang dapat ditimpa respons usang. Integrasi Fragment/UI bukan BE-06.
+
+`AppContainer.catalogGateway` adalah dependency interface bersama per proses.
+Factory graph yang saat ini bernama `DemoAppFactory` memasang `HttpCatalogGateway`
+nyata secara default dan menerima injeksi untuk test; pembuatan graph tidak melakukan
+request. JobGateway/CRUD Room tidak memanggil katalog, termasuk setelah HTTP gagal.
+
+Konfigurasi build (URL harus berakhiran `/`, tanpa query, fragment, atau credentials):
+
+- Debug: `BuildConfig.CATALOG_BASE_URL`, default `http://10.0.2.2:3000/`.
+  Override perangkat fisik: `./gradlew :app:assembleDebug
+  -PcatalogDebugBaseUrl=http://192.168.1.20:3000/` (ganti IP dengan host LAN aktual).
+- Release: `-PcatalogReleaseBaseUrl=https://host-katalog-aktual/`; build menolak HTTP.
+  Belum ada deployment produksi di repository, sehingga default adalah placeholder
+  `https://catalog.kontenin.invalid/` yang sengaja tidak dapat di-resolve. Ganti sebelum
+  distribusi release; ini bukan klaim endpoint produksi sudah tersedia.
+- INTERNET ada di manifest utama. `usesCleartextTraffic=false` untuk main/release;
+  hanya overlay `src/debug/AndroidManifest.xml` mengizinkan HTTP untuk demo lokal.
+  Tidak ada trust-all TLS atau pengecualian sertifikat.
+
+Acuan konfigurasi transport:
+[Android Network Security Configuration](https://developer.android.com/privacy-and-security/security-config).
+Hasil pengujian aktual BE-06 dicatat terpisah di `docs/be-06-test-report.md`.

@@ -19,7 +19,8 @@ class AppContainer(
     val backupGateway: BackupGateway,
     val externalActionGateway: ExternalActionGateway,
     val clock: AppClock = SystemClock(),
-    val database: com.example.kontenin.data.local.KonteninDatabase? = null
+    val database: com.example.kontenin.data.local.KonteninDatabase? = null,
+    val catalogGateway: CatalogGateway
 ) {
     // ViewModel Factories (FE-07+)
     

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.data.CatalogGatewayTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-03T22:24:25.471Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="3.073">
+  <properties/>
+  <testcase name="empty list is Empty" classname="com.example.kontenin.data.CatalogGatewayTest" time="1.134"/>
+  <testcase name="200 detail maps exact server values" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.031"/>
+  <testcase name="404 detail stays HTTP error instead of empty or fixture" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.013"/>
+  <testcase name="204 without body is invalid response" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.012"/>
+  <testcase name="invalid fields and duplicate IDs are rejected atomically" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.192"/>
+  <testcase name="gateway is cold and explicit retry starts a new request" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.054"/>
+  <testcase name="500 and other non-2xx retain status even with non-JSON body and never retry" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.147"/>
+  <testcase name="unknown JSON fields are tolerated but wrong detail identity is rejected" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.081"/>
+  <testcase name="cancelled request cancels HTTP and cannot overwrite a newer result" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.558"/>
+  <testcase name="disconnected network maps to Network with no retry" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.013"/>
+  <testcase name="bounded read timeout maps to Timeout" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.41"/>
+  <testcase name="malformed or missing data never becomes an empty success" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.243"/>
+  <testcase name="connection refused maps to Network" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.009"/>
+  <testcase name="whole call deadline maps to Timeout even with a longer read timeout" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.131"/>
+  <testcase name="200 list maps loading then success with real HTTP path" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.012"/>
+  <testcase name="collector exceptions propagate instead of being mapped to UI errors" classname="com.example.kontenin.data.CatalogGatewayTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 04, 2026 5:24:28 AM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[45697] connection from /127.0.0.1 didn't make a request
+]]></system-err>
+</testsuite>
