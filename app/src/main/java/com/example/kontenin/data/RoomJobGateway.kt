@@ -8,6 +8,8 @@ import com.example.kontenin.contract.PaymentUpdateResult
 import com.example.kontenin.data.local.JobDao
 import com.example.kontenin.data.local.JobEntity
 import com.example.kontenin.data.local.toModel
+import com.example.kontenin.domain.ConflictRules
+import com.example.kontenin.presentation.PaymentValidator
 import com.example.kontenin.model.Job
 import com.example.kontenin.model.JobDraft
 import com.example.kontenin.util.AppClock
@@ -34,6 +36,24 @@ class RoomJobGateway(
         val validationError = validateDraft(draft)
         if (validationError != null) {
             return JobResult.Error(validationError)
+        }
+
+        val existing = dao.findIdentical(
+            namaPengantin1 = draft.namaPengantin1,
+            namaPengantin2 = draft.namaPengantin2,
+            tanggal = draft.tanggal!!,
+            jamMulaiMenit = draft.jamMulaiMenit!!,
+            durasiMenit = draft.durasiMenit!!,
+            acara = draft.acara,
+            alamat = draft.alamat,
+            shareloc = draft.shareloc,
+            sumberJob = draft.sumberJob,
+            fee = draft.fee!!,
+            dibayar = draft.dibayar ?: 0L,
+            catatan = draft.catatan
+        )
+        if (existing != null) {
+            return JobResult.Success(existing.toModel())
         }
 
         val now = clock.nowEpochMillis()
@@ -77,6 +97,9 @@ class RoomJobGateway(
         val existing = dao.getById(id)
             ?: return JobResult.Error("Job tidak ditemukan")
 
+        val now = clock.nowEpochMillis()
+        val updatedAt = if (now > existing.updatedAt) now else existing.updatedAt + 1
+
         val updatedEntity = JobEntity(
             id = id,
             namaPengantin1 = draft.namaPengantin1,
@@ -92,7 +115,7 @@ class RoomJobGateway(
             dibayar = draft.dibayar ?: existing.dibayar,
             catatan = draft.catatan,
             createdAt = existing.createdAt,
-            updatedAt = clock.nowEpochMillis()
+            updatedAt = updatedAt
         )
 
         return try {
@@ -144,7 +167,7 @@ class RoomJobGateway(
         val existing = dao.getById(id)
             ?: return PaymentUpdateResult.Error("Job tidak ditemukan")
 
-        if (dibayar < 0L || dibayar > existing.fee) {
+        if (PaymentValidator.validateDibayar(dibayar, existing.fee) != null) {
             return PaymentUpdateResult.Error("Jumlah dibayar tidak boleh melebihi fee")
         }
 
@@ -173,19 +196,8 @@ class RoomJobGateway(
         durasiMenit: Int,
         excludeId: Long?
     ): ConflictCheckResult {
-        val fromInclusive = tanggal
-        val toExclusive = tanggal + 1
-
-        val candidates = dao.findCandidatesInDateRange(fromInclusive, toExclusive, excludeId)
-        val conflicts = candidates
-            .map { it.toModel() }
-            .filter { job ->
-                val existingStart = job.jamMulaiMenit
-                val existingEnd = job.jamMulaiMenit + job.durasiMenit
-                val newStart = jamMulaiMenit
-                val newEnd = jamMulaiMenit + durasiMenit
-                newStart < existingEnd && existingStart < newEnd
-            }
+        val candidates = dao.findConflictCandidates(tanggal - 1, tanggal + 1).map { it.toModel() }
+        val conflicts = ConflictRules.findConflicts(tanggal, jamMulaiMenit, durasiMenit, candidates, excludeId)
 
         return if (conflicts.isEmpty()) {
             ConflictCheckResult.NoConflict

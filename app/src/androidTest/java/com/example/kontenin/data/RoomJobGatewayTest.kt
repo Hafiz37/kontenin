@@ -14,6 +14,7 @@ import com.example.kontenin.model.JobDraft
 import com.example.kontenin.util.AppClock
 import com.example.kontenin.util.FixedClock
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -206,6 +207,33 @@ class RoomJobGatewayTest {
 
         assertEquals(job.fee, updated.dibayar)
         assertTrue(updated.updatedAt >= job.updatedAt)
+    }
+
+    @Test fun paymentValidationIsAtomicAndObservedRecapUpdatesImmediately() = runBlocking {
+        val zeroFee = gateway.saveJob(sampleDraft().copy(fee = 0L, dibayar = 0L)) as JobResult.Success
+        val deposit = gateway.saveJob(sampleDraft()) as JobResult.Success
+        val paid = gateway.saveJob(sampleDraft().copy(namaPengantin1 = "Lunas", fee = 300L, dibayar = 0L)) as JobResult.Success
+
+        assertTrue(gateway.updatePayment(zeroFee.job.id, 0L) is PaymentUpdateResult.Success)
+        assertTrue(gateway.updatePayment(deposit.job.id, 2_000_000L) is PaymentUpdateResult.Success)
+        assertTrue(gateway.updatePayment(paid.job.id, 300L) is PaymentUpdateResult.Success)
+
+        val beforeInvalid = db.jobDao().getById(deposit.job.id)!!
+        assertTrue(gateway.updatePayment(deposit.job.id, deposit.job.fee + 1) is PaymentUpdateResult.Error)
+        assertTrue(gateway.updatePayment(deposit.job.id, -1) is PaymentUpdateResult.Error)
+        val afterInvalid = db.jobDao().getById(deposit.job.id)!!
+        assertEquals(beforeInvalid.dibayar, afterInvalid.dibayar)
+        assertEquals(beforeInvalid.updatedAt, afterInvalid.updatedAt)
+
+        assertEquals(2_000_000L, gateway.observeAllJobs().first().first { it.id == deposit.job.id }.dibayar)
+    }
+
+    @Test fun conflictSearchIncludesPreviousDayAndKeepsBackToBackFree() = runBlocking {
+        val day = 1_800_000_000L
+        val previousNight = gateway.saveJob(sampleDraft().copy(tanggal = day - 1, jamMulaiMenit = 23 * 60, durasiMenit = 120)) as JobResult.Success
+        val crossing = gateway.checkConflict(day, 30, 60, null) as ConflictCheckResult.HasConflict
+        assertEquals(listOf(previousNight.job.id), crossing.conflictingJobs.map { it.id })
+        assertEquals(ConflictCheckResult.NoConflict, gateway.checkConflict(day - 1, 25 * 60, 60, null))
     }
 
     @Test fun checkConflictDetectsOverlap() = runBlocking {

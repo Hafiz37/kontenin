@@ -1,6 +1,7 @@
 package com.example.kontenin.demo
 
 import com.example.kontenin.model.Job
+import com.example.kontenin.domain.ConflictRules
 
 /**
  * Aturan perhitungan jadwal bertabrakan (bentrok) untuk demo frontend (FE-12).
@@ -52,18 +53,6 @@ object DemoConflictRules {
         allJobs: Collection<Job>,
         excludeId: Long? = null
     ): List<Job> {
-        val startA = toAbsoluteMinutes(tanggal, jamMulaiMenit)
-        val endA = startA + durasiMenit
-
-        return allJobs.filter { job ->
-            if (excludeId != null && job.id == excludeId) return@filter false
-            // Kandidat dibatasi tanggal ±1 hari (EC-4)
-            if (job.tanggal !in (tanggal - 1)..(tanggal + 1)) return@filter false
-
-            val startB = toAbsoluteMinutes(job.tanggal, job.jamMulaiMenit)
-            val endB = startB + job.durasiMenit
-
-            isOverlapping(startA, endA, startB, endB)
-        }
+        return ConflictRules.findConflicts(tanggal, jamMulaiMenit, durasiMenit, allJobs, excludeId)
     }
 }
