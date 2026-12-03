@@ -1,5 +1,7 @@
 package com.example.kontenin.contract
 
+import com.example.kontenin.model.Job
+
 sealed interface PermissionStatus {
     data object Granted : PermissionStatus
     data object Denied : PermissionStatus
@@ -24,7 +26,8 @@ sealed interface TestReminderResult {
 
 data class ReminderScheduleResult(
     val scheduledCount: Int,
-    val skippedCount: Int
+    val skippedCount: Int,
+    val needsRecovery: Boolean = false
 )
 
 interface ReminderGateway {
@@ -34,15 +37,10 @@ interface ReminderGateway {
     // Default/Legacy helpers
     suspend fun getPermissionStatus(): PermissionStatus = getNotificationPermissionStatus()
 
-    suspend fun requestNotificationPermission(): RequestPermissionResult
-    suspend fun requestExactAlarmPermission(): RequestPermissionResult
-    suspend fun requestPermission(): RequestPermissionResult = requestNotificationPermission()
-
     suspend fun testReminder(): TestReminderResult
 
     suspend fun scheduleJobReminders(
-        tanggalEpochDay: Long,
-        jamMulaiMenit: Int
+        job: Job
     ): ReminderScheduleResult
 
     suspend fun cancelJobReminders(jobId: Long)

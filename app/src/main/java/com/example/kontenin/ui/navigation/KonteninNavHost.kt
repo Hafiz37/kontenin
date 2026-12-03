@@ -38,6 +38,7 @@ fun KonteninNavHost(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     appContainer: AppContainer,
+    permissionHost: com.example.kontenin.contract.PermissionRequestHost = com.example.kontenin.contract.CancelledPermissionRequestHost,
 ) {
     val jobNotFoundMsg = stringResource(com.example.kontenin.R.string.err_job_not_found)
     val remindersSkippedMsg = stringResource(com.example.kontenin.R.string.snackbar_reminders_skipped)
@@ -193,6 +194,7 @@ fun KonteninNavHost(
             val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
             
             JobFormScreen(
+                permissionHost = permissionHost,
                 viewModel = viewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onSaved = { hasSkippedReminders ->

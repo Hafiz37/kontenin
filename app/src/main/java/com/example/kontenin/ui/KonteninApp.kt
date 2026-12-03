@@ -35,7 +35,10 @@ import com.example.kontenin.ui.navigation.Routes
  *   di MainActivity via enableEdgeToEdge()).
  */
 @Composable
-fun KonteninApp(appContainer: AppContainer) {
+fun KonteninApp(
+    appContainer: AppContainer,
+    permissionHost: com.example.kontenin.contract.PermissionRequestHost = com.example.kontenin.contract.CancelledPermissionRequestHost
+) {
     val navController       = rememberNavController()
     val snackbarHostState   = remember { SnackbarHostState() }
 
@@ -79,6 +82,7 @@ fun KonteninApp(appContainer: AppContainer) {
     ) { innerPadding ->
         KonteninNavHost(
             appContainer      = appContainer,
+            permissionHost = permissionHost,
             navController     = navController,
             snackbarHostState = snackbarHostState,
             modifier          = Modifier.padding(innerPadding),

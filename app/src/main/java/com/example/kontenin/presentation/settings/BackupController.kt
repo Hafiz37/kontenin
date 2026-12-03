@@ -1,5 +1,6 @@
 package com.example.kontenin.presentation.settings
 
+import com.example.kontenin.contract.DocumentUri
 import com.example.kontenin.contract.BackupGateway
 import com.example.kontenin.contract.ExportResult
 import com.example.kontenin.contract.ImportResult
@@ -68,7 +69,8 @@ class BackupController(
 
     fun executeExport(
         simulatedDestination: String? = null,
-        simulateFail: Boolean = false
+        simulateFail: Boolean = false,
+        destinationUri: DocumentUri? = null
     ) {
         if (_uiState.value.isBusy) return
         dismissExportDialog()
@@ -80,13 +82,14 @@ class BackupController(
                     return@runWithProgressGuard
                 }
 
-                val targetPath = simulatedDestination ?: computeSuggestedFileName()
-                when (val result = backupGateway.exportToJson(targetPath)) {
+                val demoName = java.net.URLEncoder.encode(simulatedDestination ?: computeSuggestedFileName(), "UTF-8")
+                val destination = destinationUri ?: DocumentUri("content://demo.kontenin/$demoName")
+                when (val result = backupGateway.exportToJson(destination)) {
                     is ExportResult.Success -> {
                         _uiState.update {
                             it.copy(
                                 snackbarEvent = BackupSnackbarEvent(
-                                    message = "Data berhasil diekspor (simulasi demo: ${result.path}, ${result.jobCount} job)"
+                                    message = "Data berhasil diekspor (simulasi demo: ${result.uri.value}, ${result.jobCount} job)"
                                 )
                             )
                         }
@@ -125,13 +128,17 @@ class BackupController(
         _uiState.update { it.copy(showImportChooserDialog = false) }
     }
 
-    fun onSelectImportFixture(fixtureId: String) {
+    fun onSelectImportFixture(fixtureId: String) =
+        onImportDocumentSelected(DocumentUri("content://demo.kontenin/$fixtureId"))
+
+    fun onImportDocumentSelected(source: DocumentUri) {
         if (_uiState.value.isBusy) return
         dismissImportChooserDialog()
+        dismissImportConfirmDialog()
 
         coroutineScope.launch(dispatcher) {
             runWithProgressGuard {
-                when (val validation = backupGateway.validateImport(fixtureId)) {
+                when (val validation = backupGateway.validateImport(source)) {
                     is ImportValidationResult.Invalid -> {
                         // EC-16: Ditolak dengan "File cadangan tidak valid", data lama tidak berubah
                         _uiState.update {
@@ -147,7 +154,7 @@ class BackupController(
                         _uiState.update {
                             it.copy(
                                 showImportConfirmDialog = true,
-                                pendingImportFixtureId = fixtureId,
+                                pendingImportToken = validation.token,
                                 pendingImportJobCount = validation.jobCount
                             )
                         }
@@ -158,10 +165,11 @@ class BackupController(
     }
 
     fun dismissImportConfirmDialog() {
+        _uiState.value.pendingImportToken?.let(backupGateway::discardImport)
         _uiState.update {
             it.copy(
                 showImportConfirmDialog = false,
-                pendingImportFixtureId = null,
+                pendingImportToken = null,
                 pendingImportJobCount = 0
             )
         }
@@ -169,12 +177,13 @@ class BackupController(
 
     fun confirmImport() {
         if (_uiState.value.isBusy) return
-        val fixtureId = _uiState.value.pendingImportFixtureId ?: return
+        val token = _uiState.value.pendingImportToken ?: return
+        _uiState.update { it.copy(pendingImportToken = null) }
         dismissImportConfirmDialog()
 
         coroutineScope.launch(dispatcher) {
             runWithProgressGuard {
-                when (val result = backupGateway.confirmImport(fixtureId)) {
+                when (val result = backupGateway.confirmImport(token)) {
                     is ImportResult.Success -> {
                         _uiState.update {
                             it.copy(

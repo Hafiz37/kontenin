@@ -89,11 +89,18 @@ class JobFormReminderTest {
 
         // Pengguna memilih Lanjut
         viewModel.onRationaleContinue()
+        assertFalse(viewModel.uiState.value.isSaved)
+        com.example.kontenin.demo.DemoPermissionRequestHost(reminderGateway)
+            .requestNotificationPermission(viewModel::onNotificationPermissionResult)
 
         val state = viewModel.uiState.value
         assertFalse(state.showNotificationRationaleDialog)
         assertTrue(state.isSaved)
         assertEquals(PermissionStatus.Granted, reminderGateway.getNotificationPermissionStatus())
+
+        // The exact persisted identity must reach scheduling.
+        val scheduled = reminderGateway.scheduledJobs.values.single()
+        assertEquals(scheduled, jobGateway.observeJob(scheduled.id).first())
 
         // Pastikan tersimpan di gateway
         val allJobs = jobGateway.observeAllJobs().first()
@@ -193,5 +200,19 @@ class JobFormReminderTest {
         // ID dihapus (EC-12): null -> UI menampilkan pesan error dan kembali ke Beranda
         val deletedJob = jobGateway.observeJob(validJobId).first()
         assertNull(deletedJob)
+    }
+
+    @Test
+    fun `permission callback cancelled saves only once`() = runBlocking {
+        val viewModel = createViewModel()
+        fillValidForm(viewModel)
+        val before = jobGateway.observeAllJobs().first().size
+        viewModel.onSaveClick()
+        viewModel.onRationaleContinue()
+        assertFalse(viewModel.uiState.value.isSaved)
+        viewModel.onNotificationPermissionResult(com.example.kontenin.contract.RequestPermissionResult.Cancelled)
+        viewModel.onNotificationPermissionResult(com.example.kontenin.contract.RequestPermissionResult.Cancelled)
+        assertTrue(viewModel.uiState.value.isSaved)
+        assertEquals(before + 1, jobGateway.observeAllJobs().first().size)
     }
 }

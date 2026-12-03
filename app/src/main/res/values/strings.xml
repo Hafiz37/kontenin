@@ -316,4 +316,5 @@
 
     <!-- Demo Data Notice (FE-19) -->
     <string name="demo_data_notice">Data simulasi • Perubahan hilang saat aplikasi dimulai ulang</string>
+    <string name="action_discard">Buang</string>
 </resources>

@@ -387,6 +387,7 @@ class JobFormViewModelTest {
             jobGateway = gateway,
             savedStateHandle = androidx.lifecycle.SavedStateHandle(),
             jobId = savedJob.id,
+            reminderGateway = com.example.kontenin.demo.DemoReminderGateway(),
             mode = Routes.MODE_EDIT,
             dispatcher = kotlinx.coroutines.Dispatchers.Unconfined
         )

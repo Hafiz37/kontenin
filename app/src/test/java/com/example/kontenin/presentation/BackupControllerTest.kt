@@ -66,14 +66,14 @@ class BackupControllerTest {
         assertFalse("Dialog pemilih harus tertutup", state.showImportChooserDialog)
         assertTrue("Dialog konfirmasi harus terbuka", state.showImportConfirmDialog)
         assertEquals("Jumlah job pada konfirmasi harus 3", 3, state.pendingImportJobCount)
-        assertEquals(DemoBackupFixtures.FIXTURE_VALID_3_JOBS, state.pendingImportFixtureId)
+        assertNotNull(state.pendingImportToken)
 
         // Batalkan konfirmasi penggantian data
         backupController.dismissImportConfirmDialog()
 
         val stateAfterCancel = backupController.uiState.value
         assertFalse("Dialog konfirmasi harus tertutup", stateAfterCancel.showImportConfirmDialog)
-        assertNull(stateAfterCancel.pendingImportFixtureId)
+        assertNull(stateAfterCancel.pendingImportToken)
 
         // Verifikasi koleksi demo lama tetap utuh
         assertEquals("Data demo lama tidak boleh berubah saat batal", initialJobCount, jobGateway.getCurrentJobs().size)

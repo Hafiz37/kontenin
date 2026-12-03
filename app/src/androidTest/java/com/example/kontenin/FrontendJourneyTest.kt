@@ -23,8 +23,13 @@ class FrontendJourneyTest {
     @get:Rule val compose = createComposeRule()
 
     @Before fun launch() {
-        val container = AppContainer(FixedClock(Instant.parse("2026-10-29T05:00:00Z")))
+        val container = com.example.kontenin.demo.DemoAppFactory.create(FixedClock(Instant.parse("2026-10-29T05:00:00Z")))
         compose.setContent { KonteninTheme { KonteninApp(container) } }
+    }
+
+    private fun openJob() {
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Budi & Santoso", substring = true))
+        compose.onNodeWithText("Budi & Santoso", substring = true).performClick()
     }
 
     @Test fun savingEmptyFormShowsRequiredNameError() {
@@ -35,19 +40,18 @@ class FrontendJourneyTest {
 
     @Test fun navigateToDetailAndInspectElements() {
         // Pada data demo default, ada job "Budi & Santoso"
-        compose.onNodeWithText("Budi & Santoso", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Budi & Santoso", substring = true).performClick()
+        openJob()
 
         // Di layar Detail Job, periksa elemen-elemen kunci
         compose.onNodeWithText("Ubah").assertIsDisplayed()
         compose.onNodeWithText("Duplikat").assertIsDisplayed()
         compose.onNodeWithText("Hapus").assertIsDisplayed()
-        compose.onNodeWithText("Ubah Pembayaran").assertIsDisplayed()
+        compose.onNodeWithText("Ubah Pembayaran").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun openingDeleteDialogShowsConfirmationMessage() {
         // Masuk ke detail salah satu job
-        compose.onNodeWithText("Budi & Santoso", substring = true).performClick()
+        openJob()
 
         // Ketuk tombol hapus
         compose.onNodeWithText("Hapus").performClick()
@@ -59,13 +63,13 @@ class FrontendJourneyTest {
 
     @Test fun openingPaymentDialogShowsInputs() {
         // Masuk ke detail salah satu job
-        compose.onNodeWithText("Budi & Santoso", substring = true).performClick()
+        openJob()
 
         // Ketuk Ubah Pembayaran
-        compose.onNodeWithText("Ubah Pembayaran").performClick()
+        compose.onNodeWithText("Ubah Pembayaran").performScrollTo().performClick()
 
         // Dialog pembayaran harus muncul
-        compose.onNodeWithText("Ubah Pembayaran").assertIsDisplayed()
+        compose.onNode(hasText("Ubah Pembayaran") and hasAnyAncestor(isDialog())).assertIsDisplayed()
         compose.onNodeWithText("Batal").assertIsDisplayed()
         compose.onNodeWithText("Simpan").assertIsDisplayed()
     }

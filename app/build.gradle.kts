@@ -37,6 +37,15 @@ android {
 }
 
 dependencies {
+    // Foundation only. Room processor/schema setup belongs to BE-02;
+    // serialization compiler plugin/DTOs belong to BE-08.
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

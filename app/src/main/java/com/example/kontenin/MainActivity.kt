@@ -9,18 +9,24 @@ import com.example.kontenin.ui.theme.KonteninTheme
 
 class MainActivity : ComponentActivity() {
 
-    // FE-07: Make appContainer internal so KonteninNavHost can access it
-    internal lateinit var appContainer: AppContainer
+    internal val appContainer: AppContainer
+        get() = (application as KonteninApplication).container
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        appContainer = AppContainer()
-
+        val permissionHost = when (val reminder = appContainer.reminderGateway) {
+            is com.example.kontenin.demo.DemoReminderGateway ->
+                com.example.kontenin.demo.DemoPermissionRequestHost(reminder)
+            else -> com.example.kontenin.contract.CancelledPermissionRequestHost
+        }
         enableEdgeToEdge()
         setContent {
             KonteninTheme {
-                KonteninApp(appContainer)
+                KonteninApp(
+                    appContainer,
+                    permissionHost
+                )
             }
         }
     }

@@ -8,9 +8,7 @@ import com.example.kontenin.contract.OpenSystemSettingsResult
 import com.example.kontenin.contract.PermissionStatus
 import com.example.kontenin.contract.ReminderGateway
 import com.example.kontenin.contract.TestReminderResult
-import com.example.kontenin.demo.DemoBackupGateway
-import com.example.kontenin.demo.DemoJobGateway
-import com.example.kontenin.demo.DemoReminderGateway
+import com.example.kontenin.contract.PermissionPreview
 import com.example.kontenin.util.AppClock
 import com.example.kontenin.util.SystemClock
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,7 +30,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     private val reminderGateway: ReminderGateway,
     private val externalActionGateway: ExternalActionGateway,
-    val backupGateway: BackupGateway = DemoBackupGateway(DemoJobGateway(SystemClock())),
+    val backupGateway: BackupGateway,
     val clock: AppClock = SystemClock(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
@@ -118,7 +116,7 @@ class SettingsViewModel(
             } else {
                 PermissionStatus.Granted
             }
-            if (reminderGateway is DemoReminderGateway) {
+            if (reminderGateway is PermissionPreview) {
                 reminderGateway.setNotificationPermission(newStatus)
             }
             _uiState.update { it.copy(notificationPermissionStatus = newStatus) }
@@ -133,7 +131,7 @@ class SettingsViewModel(
             } else {
                 PermissionStatus.Granted
             }
-            if (reminderGateway is DemoReminderGateway) {
+            if (reminderGateway is PermissionPreview) {
                 reminderGateway.setExactAlarmPermission(newStatus)
             }
             _uiState.update { it.copy(exactAlarmPermissionStatus = newStatus) }
@@ -141,17 +139,22 @@ class SettingsViewModel(
     }
 
     fun setNotificationPermission(status: PermissionStatus) {
-        if (reminderGateway is DemoReminderGateway) {
+        if (reminderGateway is PermissionPreview) {
             reminderGateway.setNotificationPermission(status)
         }
         _uiState.update { it.copy(notificationPermissionStatus = status) }
     }
 
     fun setExactAlarmPermission(status: PermissionStatus) {
-        if (reminderGateway is DemoReminderGateway) {
+        if (reminderGateway is PermissionPreview) {
             reminderGateway.setExactAlarmPermission(status)
         }
         _uiState.update { it.copy(exactAlarmPermissionStatus = status) }
+    }
+
+    override fun onCleared() {
+        backupController.dismissImportConfirmDialog()
+        super.onCleared()
     }
 
     fun clearUserMessage() {

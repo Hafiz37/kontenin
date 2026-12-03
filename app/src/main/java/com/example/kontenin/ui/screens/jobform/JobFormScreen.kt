@@ -23,6 +23,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -61,6 +65,7 @@ import java.time.LocalDate
 @Composable
 fun JobFormScreen(
     viewModel: JobFormViewModel,
+    permissionHost: com.example.kontenin.contract.PermissionRequestHost = com.example.kontenin.contract.CancelledPermissionRequestHost,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     onSaved: ((hasSkippedReminders: Boolean) -> Unit)? = null,
@@ -71,6 +76,24 @@ fun JobFormScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    val requestClose: () -> Unit = {
+        if (!uiState.isLoading) {
+            if (viewModel.hasUnsavedChanges) showDiscardDialog = true else onNavigateBack()
+        }
+    }
+    BackHandler { requestClose() }
+    if (showDiscardDialog) {
+        com.example.kontenin.ui.components.ConfirmationDialog(
+            title = stringResource(R.string.dialog_discard_title),
+            message = stringResource(R.string.dialog_discard_message),
+            confirmLabel = stringResource(R.string.action_discard),
+            onConfirm = { showDiscardDialog = false; onNavigateBack() },
+            onDismissRequest = { showDiscardDialog = false },
+            isDestructive = true
+        )
+    }
+
 
     // Map focus requesters untuk tiap field form
     val focusRequesters = remember {
@@ -109,7 +132,7 @@ fun JobFormScreen(
             TopAppBar(
                 navigationIcon = {
                     IconButton(
-                        onClick = onNavigateBack,
+                        onClick = requestClose,
                         modifier = Modifier,
                     ) {
                         Icon(
@@ -280,7 +303,10 @@ fun JobFormScreen(
     // ── Dialog Penjelasan Izin Notifikasi (FE-16) ────────────────────────────
     if (uiState.showNotificationRationaleDialog) {
         com.example.kontenin.ui.screens.settings.NotificationRationaleDialog(
-            onContinue = viewModel::onRationaleContinue,
+            onContinue = {
+                viewModel.onRationaleContinue()
+                permissionHost.requestNotificationPermission(viewModel::onNotificationPermissionResult)
+            },
             onLater = viewModel::onRationaleLater,
             onDeny = viewModel::onRationaleDeny
         )

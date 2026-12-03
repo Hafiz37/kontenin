@@ -17,13 +17,14 @@ import java.time.ZoneId
 class DemoReminderGateway(
     private val clock: AppClock = SystemClock(),
     var scenario: DemoScenario = DemoScenario.SUCCESS
-) : ReminderGateway {
+) : ReminderGateway, PermissionPreview {
 
     // Default status izin dalam sesi demo
     var notificationPermissionStatus: PermissionStatus = PermissionStatus.NotRequested
     var exactAlarmPermissionStatus: PermissionStatus = PermissionStatus.NotRequested
 
     var simulateTestReminderFailure: Boolean = false
+    val scheduledJobs = mutableMapOf<Long, com.example.kontenin.model.Job>()
     val cancelledJobs = mutableListOf<Long>()
 
     // Untuk kompatibilitas jika dipanggil dengan constructor 1 parameter DemoScenario
@@ -37,21 +38,6 @@ class DemoReminderGateway(
         return exactAlarmPermissionStatus
     }
 
-    override suspend fun requestNotificationPermission(): RequestPermissionResult {
-        return if (scenario == DemoScenario.SAVE_ERROR) {
-            notificationPermissionStatus = PermissionStatus.Denied
-            RequestPermissionResult.Denied
-        } else {
-            notificationPermissionStatus = PermissionStatus.Granted
-            RequestPermissionResult.Granted
-        }
-    }
-
-    override suspend fun requestExactAlarmPermission(): RequestPermissionResult {
-        exactAlarmPermissionStatus = PermissionStatus.Granted
-        return RequestPermissionResult.Granted
-    }
-
     override suspend fun testReminder(): TestReminderResult {
         if (simulateTestReminderFailure || scenario == DemoScenario.SAVE_ERROR) {
             return TestReminderResult.Failed("Simulasi kegagalan sistem pengingat")
@@ -63,15 +49,16 @@ class DemoReminderGateway(
     }
 
     override suspend fun scheduleJobReminders(
-        tanggalEpochDay: Long,
-        jamMulaiMenit: Int
+        job: com.example.kontenin.model.Job
     ): ReminderScheduleResult {
+        require(job.id > 0)
+        scheduledJobs[job.id] = job
         val now = clock.nowEpochMillis()
-        val zoneId = ZoneId.systemDefault()
+        val zoneId = ZoneId.of("Asia/Jakarta")
 
-        val eventDate = LocalDate.ofEpochDay(tanggalEpochDay)
+        val eventDate = LocalDate.ofEpochDay(job.tanggal)
         val eventTimeMillis = eventDate
-            .atTime(jamMulaiMenit / 60, jamMulaiMenit % 60)
+            .atTime(job.jamMulaiMenit / 60, job.jamMulaiMenit % 60)
             .atZone(zoneId)
             .toInstant()
             .toEpochMilli()
@@ -121,15 +108,16 @@ class DemoReminderGateway(
     }
 
     override suspend fun cancelJobReminders(jobId: Long) {
+        scheduledJobs.remove(jobId)
         cancelledJobs.add(jobId)
     }
 
     // Helper untuk mengubah state izin secara eksplisit dalam testing / demo
-    fun setNotificationPermission(status: PermissionStatus) {
+    override fun setNotificationPermission(status: PermissionStatus) {
         notificationPermissionStatus = status
     }
 
-    fun setExactAlarmPermission(status: PermissionStatus) {
+    override fun setExactAlarmPermission(status: PermissionStatus) {
         exactAlarmPermissionStatus = status
     }
 }

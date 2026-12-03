@@ -28,7 +28,7 @@ data class BackupUiState(
     val showImportChooserDialog: Boolean = false,
     val showImportConfirmDialog: Boolean = false,
     val suggestedFileName: String = "",
-    val pendingImportFixtureId: String? = null,
+    val pendingImportToken: com.example.kontenin.contract.ImportSnapshotToken? = null,
     val pendingImportJobCount: Int = 0,
     val snackbarEvent: BackupSnackbarEvent? = null
 )

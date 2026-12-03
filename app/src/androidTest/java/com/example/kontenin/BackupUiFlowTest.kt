@@ -22,7 +22,7 @@ class BackupUiFlowTest {
     @get:Rule val compose = createComposeRule()
 
     @Before fun launch() {
-        val container = AppContainer(FixedClock(Instant.parse("2026-10-29T05:00:00Z")))
+        val container = com.example.kontenin.demo.DemoAppFactory.create(FixedClock(Instant.parse("2026-10-29T05:00:00Z")))
         compose.setContent { KonteninTheme { KonteninApp(container) } }
     }
 
@@ -33,15 +33,15 @@ class BackupUiFlowTest {
 
     @Test fun exportButtonOpensDestinationDialog() {
         compose.onNode(hasText("Pengaturan") and isSelectable()).performClick()
-        compose.onNodeWithText("Ekspor Data", ignoreCase = true).performClick()
-        compose.onNodeWithText("Ekspor Cadangan").assertIsDisplayed()
-        compose.onNodeWithText("Batal").performClick()
+        compose.onNodeWithText("Ekspor Data", ignoreCase = true).performScrollTo().performClick()
+        compose.onNode(hasText("Ekspor Data") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onNodeWithText("Batal").performScrollTo().performClick()
     }
 
     @Test fun importButtonOpensFixtureChooserDialog() {
         compose.onNode(hasText("Pengaturan") and isSelectable()).performClick()
-        compose.onNodeWithText("Impor Data", ignoreCase = true).performClick()
-        compose.onNodeWithText("Pilih Data Cadangan").assertIsDisplayed()
-        compose.onNodeWithText("Batal").performClick()
+        compose.onNodeWithText("Impor Data", ignoreCase = true).performScrollTo().performClick()
+        compose.onNodeWithText("Pilih File Cadangan (Simulasi)").assertIsDisplayed()
+        compose.onNodeWithText("Batal").performScrollTo().performClick()
     }
 }
