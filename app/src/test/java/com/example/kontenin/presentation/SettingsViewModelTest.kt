@@ -31,7 +31,7 @@ class SettingsViewModelTest {
         reminderGateway = DemoReminderGateway()
         externalActionGateway = DemoExternalActionGateway()
         viewModel = SettingsViewModel(
-            backupGateway = com.example.kontenin.demo.DemoAppFactory.create().backupGateway,
+            backupGateway = com.example.kontenin.demo.DemoAppFactory.create(scenario = DemoScenario.SAVE_ERROR).backupGateway,
             reminderGateway = reminderGateway,
             externalActionGateway = externalActionGateway,
             dispatcher = Dispatchers.Unconfined
