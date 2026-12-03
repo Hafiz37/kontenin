@@ -18,7 +18,8 @@ class AppContainer(
     val reminderGateway: ReminderGateway,
     val backupGateway: BackupGateway,
     val externalActionGateway: ExternalActionGateway,
-    val clock: AppClock = SystemClock()
+    val clock: AppClock = SystemClock(),
+    val database: com.example.kontenin.data.local.KonteninDatabase? = null
 ) {
     // ViewModel Factories (FE-07+)
     

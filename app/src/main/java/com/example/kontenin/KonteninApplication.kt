@@ -6,7 +6,11 @@ import com.example.kontenin.demo.DemoAppFactory
 
 /** One graph per process. Room will be constructed here once in BE-02/03, not in Activities. */
 class KonteninApplication : Application() {
-    val container: AppContainer by lazy { DemoAppFactory.create() }
+    private val database by lazy {
+        androidx.room.Room.databaseBuilder(applicationContext,
+            com.example.kontenin.data.local.KonteninDatabase::class.java, "kontenin.db").build()
+    }
+    val container: AppContainer by lazy { DemoAppFactory.create(database = database) }
 }
 
 /** MainActivity, future catalog Activity and receivers use this same graph. */
