@@ -1,0 +1,17 @@
+[
+  {
+    "id": "akad",
+    "name": "Akad",
+    "description": "Pelaksanaan akad nikah."
+  },
+  {
+    "id": "resepsi",
+    "name": "Resepsi",
+    "description": "Perayaan dan penerimaan tamu pernikahan."
+  },
+  {
+    "id": "lamaran",
+    "name": "Lamaran",
+    "description": "Pertemuan keluarga untuk prosesi lamaran."
+  }
+]

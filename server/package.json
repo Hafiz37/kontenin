@@ -1,0 +1,20 @@
+{
+  "name": "kontenin-event-catalog-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only REST catalog for Kontenin event types",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.1"
+  }
+}

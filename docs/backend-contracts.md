@@ -146,3 +146,32 @@ token sekali pakai, rollback transaksi, dan warning alarm setelah commit. BE-01 
 menguji kontrak/demo serta wiring container; suite database/serializer/alarm nyata
 baru wajib pada task implementasinya. Tidak menunggu Fragment, picker, receiver atau
 review B untuk menyelesaikan fondasi BE-10.
+
+## API katalog acara BE-05
+
+Server katalog berada di `server/`, memakai Node.js + Express dan file
+`server/data/event-types.json` yang divalidasi sebelum server mulai menerima request.
+Data setiap acara berbentuk `{ "id": string, "name": string,
+"description": string }`; ID harus unik, nama 1–50 karakter, dan deskripsi
+maksimal 500 karakter. Katalog minimal berisi Akad, Resepsi, dan Lamaran.
+
+Endpoint v1 hanya baca:
+
+- `GET /api/v1/health` → `200 application/json; charset=utf-8`,
+  `{"status":"ok"}`.
+- `GET /api/v1/event-types` → `200 application/json; charset=utf-8`,
+  `{"data":[...]}`.
+- `GET /api/v1/event-types/:id` → `200 application/json; charset=utf-8`,
+  `{"data":{...}}` atau `404` dengan
+  `{"error":{"code":"NOT_FOUND","message":"Acara tidak ditemukan"}}`.
+
+Error internal menjadi HTTP 500 dengan JSON
+`{"error":{"code":"INTERNAL_ERROR","message":"Terjadi kesalahan internal"}}`;
+respons tidak memuat stack trace. Rute yang tidak dikenal juga memakai envelope
+error yang sama dengan kode `NOT_FOUND` dan pesan `Rute tidak ditemukan`.
+Endpoint tidak menerima body/mutasi dan tidak mengumpulkan atau mencatat payload
+job pelanggan. Port dibaca dari `PORT` (default 3000). Untuk demo lokal, emulator
+Android memakai `10.0.2.2:<port>`; perangkat fisik memakai alamat IP LAN komputer
+yang menjalankan server dan port yang sama. Jaringan lokal/firewall harus mengizinkan
+koneksi masuk. Katalog tidak dipersist di Android dan dapat berubah setelah file
+diubah serta server direstart; nama acara job tetap menjadi data lokal.

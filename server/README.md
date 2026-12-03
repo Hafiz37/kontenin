@@ -1,0 +1,66 @@
+# Server katalog Kontenin
+
+Server Express ini menyediakan katalog jenis acara yang bersifat baca saja. Server
+tidak memiliki endpoint untuk menerima job, data pelanggan, atau perubahan katalog
+melalui HTTP. Sumber katalog dikelola tim di `data/event-types.json`.
+
+## Menjalankan
+
+Gunakan Node.js 20 atau lebih baru. Dari direktori `server/`:
+
+```bash
+npm ci
+npm start
+```
+
+Server mendengarkan di `0.0.0.0:3000` secara default agar dapat dijangkau dari
+perangkat lain di jaringan. Port dapat diubah melalui `PORT`, misalnya:
+
+```bash
+PORT=8080 npm start
+```
+
+Untuk memeriksa ketiga endpoint dari komputer yang menjalankan server:
+
+```bash
+curl http://localhost:3000/api/v1/health
+curl http://localhost:3000/api/v1/event-types
+curl http://localhost:3000/api/v1/event-types/akad
+```
+
+## Android emulator dan perangkat fisik
+
+- Android Studio Emulator: gunakan host `10.0.2.2` untuk mencapai komputer host,
+  misalnya `http://10.0.2.2:3000/api/v1/event-types`.
+- Perangkat fisik: hubungkan komputer dan perangkat ke jaringan yang sama, lalu
+  gunakan alamat IPv4 LAN komputer, misalnya
+  `http://192.168.1.20:3000/api/v1/event-types`. Alamat contoh harus diganti dengan
+  alamat aktual (`ip addr` di Linux atau `ipconfig` di Windows). Izinkan koneksi
+  masuk pada firewall untuk port yang dipilih.
+- `localhost` pada Android menunjuk perangkat/emulator itu sendiri, bukan komputer.
+
+HTTP di atas untuk demo jaringan lokal. Konfigurasi aplikasi Android harus menunjuk
+host yang sesuai per build; deployment rilis harus menggunakan HTTPS.
+
+## API dan data katalog
+
+- `GET /api/v1/health` → `200 {"status":"ok"}`
+- `GET /api/v1/event-types` → `200 {"data":[...]}`
+- `GET /api/v1/event-types/:id` → `200 {"data":{...}}` atau `404`:
+  `{"error":{"code":"NOT_FOUND","message":"Acara tidak ditemukan"}}`
+- Kegagalan internal → `500` dengan envelope JSON `INTERNAL_ERROR` tanpa stack trace.
+
+Saat startup, server membaca dan memvalidasi `data/event-types.json`. Tiap item
+memerlukan ID unik, nama 1–50 karakter, dan deskripsi teks maksimal 500 karakter.
+Jika file rusak atau tidak valid, server berhenti dengan pesan operasional. Untuk
+memuat perubahan data, edit file lalu restart server. `EVENT_TYPES_FILE` dapat
+menunjuk file katalog lain; ini juga memudahkan verifikasi konfigurasi.
+
+## Test
+
+```bash
+npm test
+```
+
+Suite menggunakan HTTP request lokal untuk memeriksa status, body, content type,
+validasi startup, error internal dan perubahan katalog setelah restart.
