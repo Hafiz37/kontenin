@@ -260,3 +260,40 @@ Konfigurasi build (URL harus berakhiran `/`, tanpa query, fragment, atau credent
 Acuan konfigurasi transport:
 [Android Network Security Configuration](https://developer.android.com/privacy-and-security/security-config).
 Hasil pengujian aktual BE-06 dicatat terpisah di `docs/be-06-test-report.md`.
+
+## Format dan validasi cadangan BE-08
+
+`backup/BackupDocument` dan `BackupJob` adalah DTO kotlinx.serialization terpisah
+dari Entity Room. Envelope wajib `app="kontenin"`, `schemaVersion=1`,
+`exportedAt` epoch millis, `jobs` seluruh 15 field Job sesuai brief §7.3.
+Semua field wajib hadir dan non-null, termasuk string opsional yang boleh kosong.
+Tidak ada default, coercion angka dari string, field turunan, atau normalisasi isi
+saat round-trip. Field asing ditolak. ID positif Long unik dipertahankan tanpa
+konversi Double; versi 0/negatif/lebih baru ditolak sebagai UNSUPPORTED_SCHEMA.
+Versi lama kelak memerlukan converter eksplisit, bukan fallback ke DTO v1.
+
+`BackupSerializer.encode/decode` adalah operasi murni; `read/write` suspend
+berjalan pada dispatcher IO. Stream tetap dimiliki dan ditutup pemanggil. Read
+membaca maksimal batas + 1 byte, memeriksa UTF-8 ketat, tipe JSON, lalu seluruh
+aturan bisnis melalui `BackupValidator.validate`. Write memvalidasi sebelum
+menulis satu byte. Exception I/O dan cancellation diteruskan; kesalahan data
+menghasilkan `BackupValidationException(reason: BackupFailure, message)`.
+Adapter UI kelak memetakan reason ke strings.xml, bukan menampilkan payload mentah.
+
+**[ASUMSI RENCANA]** batas baca 10 MiB (10.485.760 byte) dan 1000 job, inklusif.
+Batas read dapat diperkecil tetapi tidak melebihi 10 MiB. Keduanya memakai
+TOO_LARGE dengan pesan khusus menyebut batas byte/10 MiB atau 1000 job.
+Dokumen kosong (`jobs=[]`) sah. Semua job diperiksa sebelum hasil dikembalikan;
+satu job invalid menolak seluruh dokumen. Tidak ada akses database atau alarm.
+
+Aturan teks memakai validator bersama (nama/acara/sumber setelah trim 1–50,
+alamat <=300, catatan <=1000, shareloc kosong atau http(s)); nilai asli disimpan.
+Jam 0–1439, durasi 30–1440 kelipatan 30, fee Long nonnegatif, dibayar 0..fee.
+Tanggal harus berupa epoch day yang dapat direpresentasikan LocalDate serta
+waktu akhir acara epoch millis untuk kontrak alarm. Timestamp wajib integer Long
+epoch millis yang dapat dikonversi Instant dan tanggal lokal Asia/Jakarta;
+nilai negatif (sebelum epoch) tidak otomatis invalid. Tidak menambahkan aturan
+urutan createdAt/updatedAt yang belum ditetapkan kontrak.
+
+BE-08 belum memasang engine/token, transaksi replace-all, atau SAF; itu tahap
+berikutnya. Pengujian format berada di `backup/BackupValidationTest.kt`.

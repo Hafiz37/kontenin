@@ -68,6 +68,7 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.serialization)
     implementation(libs.okhttp)
+    // Shared by the catalog transport and strict BE-08 backup DTOs.
     implementation(libs.kotlinx.serialization.json)
 
     implementation(platform(libs.androidx.compose.bom))
