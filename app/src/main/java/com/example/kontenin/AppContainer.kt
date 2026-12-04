@@ -2,8 +2,12 @@ package com.example.kontenin
 
 import androidx.lifecycle.SavedStateHandle
 import com.example.kontenin.contract.*
+import com.example.kontenin.domain.JobMutationCoordinator
 import com.example.kontenin.presentation.home.HomeViewModel
 import com.example.kontenin.presentation.jobform.JobFormViewModel
+import com.example.kontenin.contract.ReminderRecovery
+import com.example.kontenin.contract.ReminderScheduler
+import com.example.kontenin.reminder.ReminderTimeCalculator
 import com.example.kontenin.util.AppClock
 import com.example.kontenin.util.SystemClock
 
@@ -12,6 +16,7 @@ import com.example.kontenin.util.SystemClock
  * 
  * Menyediakan instance gateway bersama dan factory ViewModel.
  * Diupdate di FE-08 untuk menambahkan JobFormViewModel factory dengan SavedStateHandle.
+ * Diupdate di BE-07 untuk menambahkan ReminderScheduler, ReminderRecovery, JobMutationCoordinator.
  */
 class AppContainer(
     val jobGateway: JobGateway,
@@ -20,7 +25,11 @@ class AppContainer(
     val externalActionGateway: ExternalActionGateway,
     val clock: AppClock = SystemClock(),
     val database: com.example.kontenin.data.local.KonteninDatabase? = null,
-    val catalogGateway: CatalogGateway
+    val catalogGateway: CatalogGateway,
+    val reminderScheduler: ReminderScheduler,
+    val reminderRecovery: ReminderRecovery,
+    val jobMutationCoordinator: JobMutationCoordinator,
+    val reminderTimeCalculator: ReminderTimeCalculator
 ) {
     // ViewModel Factories (FE-07+)
     

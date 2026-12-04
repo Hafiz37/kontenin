@@ -103,3 +103,54 @@ receiver/notifikasi, Intent/Fragment dan lifecycle pemulihan. A memakai fake str
 clock dan alarm port untuk menyelesaikan BE-10 tanpa kode atau review B.
 Tidak ada receiver, SAF nyata, server, Room database atau alarm OS yang diklaim selesai
 oleh BE-01. Tidak melanjutkan task BE-02 sampai BE-20 dalam perubahan ini.
+
+## Keputusan BE-07 — Mesin pengingat dan pemulihan jadwal
+
+Tanggal: 4 Desember 2026 (Asia/Jakarta). Pemilik: A.
+
+### Prasyarat
+BE-06 selesai dan digabungkan. Kontrak `ReminderScheduler.kt` sudah didefinisikan di BE-01.
+
+### Implementasi inti
+
+**ReminderTimeCalculator** (`K/reminder/ReminderTimeCalculator.kt`):
+- Perhitungan deterministik 4 pengingat: H-7, H-3, H-1 pukul 08.00 WIB, dan 3 jam sebelum mulai.
+- Zona waktu Asia/Jakarta di-hardcode; clock diinjeksi via `AppClock` untuk pengujian.
+- Hanya mengembalikan `triggerAtMillis > now`; yang lewat dihitung sebagai `skipped`.
+- Tidak bergantung pada sistem waktu perangkat; uji lintas bulan/tahun via `FixedClock`.
+
+**ReminderIdentity** (`K/reminder/ReminderIdentity.kt`):
+- Identitas stabil per `(jobId, ReminderKind)` menggunakan data URI: `kontenin://reminder/job/<jobId>/kind/<KIND>`.
+- Tag notifikasi: `kontenin-reminder-<jobId>-<KIND>`.
+- `generateUniqueRequestCode`: masking `(jobId & 0xFFFFFFFF) * 4 + kindIndex` menghindari overflow Int.
+- Satu pembuat bersama untuk schedule dan cancel; `FLAG_IMMUTABLE` pada PendingIntent.
+
+**JobMutationCoordinator** (`K/domain/JobMutationCoordinator.kt`):
+- `Mutex` serialisasi semua mutasi: save, update, delete, payment.
+- Mutasi Room selesai sebelum panggil `ReminderScheduler.schedule/cancel`.
+- Kegagalan scheduler → `needsRecovery=true`, tidak mengulang insert database.
+- `cancel` idempotent menggunakan identitas yang sama.
+
+**ReminderSchedulerImpl** (`K/reminder/ReminderSchedulerImpl.kt`):
+- Implementasi `ReminderScheduler` dan `ReminderRecovery`.
+- `schedule(job)`: hitung waktu, panggil `alarmPort.schedule` EXACT, fallback INEXACT pada `SecurityException`.
+- `cancel(jobId)`: batalkan 4 kunci via `alarmPort.cancel`.
+- `recover(reason)`: baca database via `JobGateway`, susun ulang jadwal masa depan, batalkan kunci stale. Idempoten.
+
+**AlarmManagerAdapter** (`K/reminder/AlarmManagerAdapter.kt`):
+- Implementasi `ReminderAlarmPort` dengan `AlarmManager`.
+- Capability check: `exactAlarmPermissionChecker` lambda + notifikasi runtime.
+- Fallback inexact otomatis pada `SecurityException` atau izin exact ditolak.
+- Registry `registeredKeys()` milik adapter (in-memory), bukan query OS.
+- `PendingIntent` pakai `FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT`, request code dari `ReminderIdentity`.
+- Receiver/action dikonfigurasi via string, tidak mengimpor kelas B.
+
+### Testing
+- `T/reminder/ReminderTimeCalculatorTest.kt`: uji lintas bulan/tahun, jam sistem bukan WIB, acara masa lalu, kurang dari 3 jam.
+- `T/reminder/ReminderRecoveryTest.kt`: uji recover idempoten, cancel stale keys, large jobId, schedule/cancel same identity.
+- `A/reminder/AlarmAdapterTest.kt`: instrumentasi uji adapter AlarmManager dengan receiver test.
+
+### Integrasi B
+- `AppContainer` diperluas: `reminderScheduler`, `reminderRecovery`, `jobMutationCoordinator`, `reminderTimeCalculator`.
+- B memasang `PermissionRequestHost`, `BackupDocumentHost`, receiver, notifikasi, boot/startup hook pada BE-15–BE-17.
+- A tidak mengklaim notifikasi produksi berbunyi; integrasi akhir milik B.

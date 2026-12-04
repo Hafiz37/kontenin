@@ -147,6 +147,42 @@ menguji kontrak/demo serta wiring container; suite database/serializer/alarm nya
 baru wajib pada task implementasinya. Tidak menunggu Fragment, picker, receiver atau
 review B untuk menyelesaikan fondasi BE-10.
 
+## Mesin pengingat dan pemulihan jadwal BE-07
+
+`ReminderTimeCalculator` (A): perhitungan deterministik H-7/H-3/H-1 pukul 08.00 WIB
+dan tiga jam sebelum mulai. Hanya jadwalkan `triggerAtMillis > now`; yang lewat
+dilewati tanpa bunyi. Menggunakan `AppClock` terinjeksi untuk pengujian lintas
+bulan/tahun dan zona non-WIB.
+
+`ReminderIdentity` (A): identitas stabil per `jobId` dan `ReminderKind`.
+- URI data `kontenin://reminder/job/<jobId>/kind/<KIND>` sebagai `PendingIntent` data
+  dan tag notifikasi `kontenin-reminder-<jobId>-<KIND>`.
+- `generateUniqueRequestCode` menghindari overflow `id*4` dengan masking Long ke Int.
+- Satu pembuat bersama untuk schedule/cancel, `FLAG_IMMUTABLE`.
+
+`JobMutationCoordinator` (A): mutasi Room selesai sebelum efek alarm.
+- `Mutex` serialisasi save/update/delete/payment.
+- Kegagalan scheduler tidak mengulang insert; `needsRecovery=true` dikembalikan.
+- `cancel` idempotent menggunakan identitas yang sama.
+
+`ReminderSchedulerImpl` (A): implementasi `ReminderScheduler` + `ReminderRecovery`.
+- `schedule(job)`: hitung 4 pengingat, panggil `alarmPort.schedule` EXACT, fallback
+  INEXACT bila `SecurityException`, catat `registeredKeys`.
+- `cancel(jobId)`: batalkan 4 kunci via `alarmPort.cancel`, idempotent.
+- `recover(reason)`: baca database, susun ulang jadwal masa depan, batalkan kunci
+  stale yang tidak ada di database. Idempoten, tidak membuat job baru.
+
+`AlarmManagerAdapter` (A): implementasi `ReminderAlarmPort`.
+- Capability check `exactAlarmPermissionChecker` + notifikasi; fallback inexact.
+- `registeredKeys()` registry milik adapter, bukan query OS.
+- `PendingIntent` pakai `FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT`, request code dari
+  `ReminderIdentity.generateUniqueRequestCode`.
+- Receiver/action disuntikkan via string konfigurasi, tidak mengimpor kelas B.
+
+`AppContainer` diperluas: `reminderScheduler`, `reminderRecovery`,
+`jobMutationCoordinator`, `reminderTimeCalculator` sebagai dependency inti.
+B memasang host/receiver/launcher izin pada BE-15–BE-17.
+
 ## API katalog acara BE-05
 
 Server katalog berada di `server/`, memakai Node.js + Express dan file
