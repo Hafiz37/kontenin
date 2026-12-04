@@ -23,7 +23,8 @@ object DemoAppFactory {
         clock: AppClock = SystemClock(),
         scenario: DemoScenario = DemoScenario.SUCCESS,
         database: com.example.kontenin.data.local.KonteninDatabase? = null,
-        catalogGateway: CatalogGateway = HttpCatalogGateway.create(BuildConfig.CATALOG_BASE_URL)
+        catalogGateway: CatalogGateway = HttpCatalogGateway.create(BuildConfig.CATALOG_BASE_URL),
+        alarmPort: com.example.kontenin.contract.ReminderAlarmPort = com.example.kontenin.reminder.UnavailableAlarmPort()
     ): AppContainer {
         val reminderGateway = DemoReminderGateway(clock, scenario)
         val timeCalculator = ReminderTimeCalculator(clock)
@@ -56,9 +57,10 @@ object DemoAppFactory {
                 val db = database ?: throw IllegalStateException("Database required for production gateway")
                 val jobs = RoomJobGateway(db.jobDao(), clock)
                 val backupGateway = RoomBackupGateway(db.jobDao())
+                val scheduler = com.example.kontenin.reminder.ReminderSchedulerImpl(alarmPort, timeCalculator) { jobs }
                 AppContainer(jobs, reminderGateway,
                     backupGateway, DemoExternalActionGateway(scenario), clock, database, catalogGateway,
-                    fakeScheduler, fakeScheduler, mutationCoordinator, timeCalculator)
+                    scheduler, scheduler, JobMutationCoordinator(jobs, scheduler), timeCalculator)
             }
             else -> {
                 val jobs = DemoJobGateway(clock, scenario)

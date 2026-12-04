@@ -56,6 +56,7 @@ class ReminderSchedulerImpl(
     override suspend fun cancel(jobId: Long): ReminderSyncResult {
         val kinds = ReminderKind.values()
         var cancelledCount = 0
+        var needsRecovery = false
         
         for (kind in kinds) {
             val key = ReminderKey(jobId, kind)
@@ -63,10 +64,10 @@ class ReminderSchedulerImpl(
             if (result is AlarmResult.Cancelled) {
                 cancelledCount++
                 registeredKeysFlow.value = registeredKeysFlow.value - key
-            }
+            } else { needsRecovery = true }
         }
         
-        return ReminderSyncResult(cancelledCount, 0, false)
+        return ReminderSyncResult(cancelledCount, 0, needsRecovery)
     }
 
     override suspend fun recover(reason: com.example.kontenin.contract.RecoveryReason): ReminderSyncResult {
@@ -114,8 +115,9 @@ class ReminderSchedulerImpl(
         
         val staleKeys = currentRegisteredKeys - dbKeys
         for (key in staleKeys) {
-            alarmPort.cancel(key)
-            registeredKeysFlow.value = registeredKeysFlow.value - key
+            if (alarmPort.cancel(key) == AlarmResult.Cancelled) {
+                registeredKeysFlow.value = registeredKeysFlow.value - key
+            } else { needsRecovery = true }
         }
         
         return ReminderSyncResult(totalScheduled, totalSkipped, needsRecovery)

@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class JobDao {
+    /** Shared by every repository and backup engine using this DAO instance. */
+    val mutationGate = kotlinx.coroutines.sync.Mutex()
+
     @Query("SELECT * FROM jobs ORDER BY tanggal ASC, jamMulaiMenit ASC, id ASC")
     abstract fun observeAll(): Flow<List<JobEntity>>
 
@@ -19,7 +22,23 @@ abstract class JobDao {
     abstract suspend fun getById(id: Long): JobEntity?
 
     @Insert
-    abstract suspend fun insert(job: JobEntity): Long
+    protected abstract suspend fun insertRow(job: JobEntity): Long
+
+    @androidx.room.SkipQueryVerification
+    @Query("SELECT seq FROM sqlite_sequence WHERE name = 'jobs'")
+    protected abstract suspend fun sequence(): Long?
+
+    @Query("SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM jobs WHERE id = 1) THEN 1 ELSE (SELECT MIN(j.id + 1) FROM jobs j WHERE j.id < 9223372036854775807 AND NOT EXISTS(SELECT 1 FROM jobs n WHERE n.id = j.id + 1)) END")
+    protected abstract suspend fun availableId(): Long?
+
+    /** Explicit backup IDs advance SQLite's sequence; exhaustion needs an unused positive gap. */
+    @Transaction
+    open suspend fun insert(job: JobEntity): Long {
+        val row = if (job.id == 0L && sequence() == Long.MAX_VALUE) {
+            job.copy(id = checkNotNull(availableId()) { "No available job ID" })
+        } else job
+        return insertRow(row)
+    }
 
     @Query("UPDATE jobs SET namaPengantin1=:namaPengantin1, namaPengantin2=:namaPengantin2, tanggal=:tanggal, jamMulaiMenit=:jamMulaiMenit, durasiMenit=:durasiMenit, acara=:acara, alamat=:alamat, shareloc=:shareloc, sumberJob=:sumberJob, fee=:fee, dibayar=:dibayar, catatan=:catatan, updatedAt=:updatedAt WHERE id=:id")
     abstract suspend fun updateFields(

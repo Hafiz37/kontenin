@@ -43,26 +43,26 @@ class AlarmAdapterTest {
     }
 
     @Test
-    fun `schedule and cancel uses stable identity`() = runBlocking {
+    fun scheduleAndCancelUsesStableIdentity() = runBlocking {
         val key = ReminderKey(123L, ReminderKind.H7)
         val triggerAtMillis = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(1)
         val alarm = ReminderAlarm(key, triggerAtMillis)
 
         val scheduleResult = adapter.schedule(alarm, AlarmPrecision.EXACT)
-        assertThat(scheduleResult, instanceOf<AlarmResult.Scheduled::class.java>)
+        assertThat(scheduleResult, instanceOf(AlarmResult.Scheduled::class.java))
 
         val registeredKeys = adapter.registeredKeys()
         assertTrue(registeredKeys.contains(key))
 
         val cancelResult = adapter.cancel(key)
-        assertThat(cancelResult, instanceOf<AlarmResult.Cancelled::class.java>)
+        assertThat(cancelResult, instanceOf(AlarmResult.Cancelled::class.java))
 
         val registeredKeysAfter = adapter.registeredKeys()
         assertFalse(registeredKeysAfter.contains(key))
     }
 
     @Test
-    fun `multiple reminder kinds for same job have distinct identities`() = runBlocking {
+    fun multipleReminderKindsForSameJobHaveDistinctIdentities() = runBlocking {
         val jobId = 456L
         val kinds = ReminderKind.values()
         val triggerAtMillis = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(2)
@@ -71,7 +71,7 @@ class AlarmAdapterTest {
             val key = ReminderKey(jobId, kind)
             val alarm = ReminderAlarm(key, triggerAtMillis)
             val result = adapter.schedule(alarm, AlarmPrecision.EXACT)
-            assertThat(result, instanceOf<AlarmResult.Scheduled::class.java>)
+            assertThat(result, instanceOf(AlarmResult.Scheduled::class.java))
         }
 
         val registeredKeys = adapter.registeredKeys()
@@ -80,24 +80,24 @@ class AlarmAdapterTest {
         for (kind in kinds) {
             val key = ReminderKey(jobId, kind)
             val result = adapter.cancel(key)
-            assertThat(result, instanceOf<AlarmResult.Cancelled::class.java>)
+            assertThat(result, instanceOf(AlarmResult.Cancelled::class.java))
         }
     }
 
     @Test
-    fun `schedule with inexact precision works`() = runBlocking {
+    fun scheduleWithInexactPrecisionWorks() = runBlocking {
         val key = ReminderKey(789L, ReminderKind.THREE_HOURS)
         val triggerAtMillis = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(3)
         val alarm = ReminderAlarm(key, triggerAtMillis)
 
         val result = adapter.schedule(alarm, AlarmPrecision.INEXACT)
-        assertThat(result, instanceOf<AlarmResult.Scheduled::class.java>)
+        assertThat(result, instanceOf(AlarmResult.Scheduled::class.java))
         val scheduled = result as AlarmResult.Scheduled
         assertEquals(AlarmPrecision.INEXACT, scheduled.precision)
     }
 
     @Test
-    fun `capabilities returns correct permissions`() = runBlocking {
+    fun capabilitiesReturnsCorrectPermissions() = runBlocking {
         val capabilities = adapter.capabilities()
         assertNotNull(capabilities)
         assertTrue(capabilities.notificationsAllowed)
@@ -105,14 +105,14 @@ class AlarmAdapterTest {
     }
 
     @Test
-    fun `cancel non-existent key returns cancelled`() = runBlocking {
+    fun cancelNonExistentKeyReturnsCancelled() = runBlocking {
         val key = ReminderKey(999L, ReminderKind.H1)
         val result = adapter.cancel(key)
-        assertThat(result, instanceOf<AlarmResult.Cancelled::class.java>)
+        assertThat(result, instanceOf(AlarmResult.Cancelled::class.java))
     }
 
     @Test
-    fun `schedule same key twice updates alarm`() = runBlocking {
+    fun scheduleSameKeyTwiceUpdatesAlarm() = runBlocking {
         val key = ReminderKey(111L, ReminderKind.H3)
         val trigger1 = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(1)
         val trigger2 = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(2)
@@ -121,10 +121,10 @@ class AlarmAdapterTest {
         val alarm2 = ReminderAlarm(key, trigger2)
 
         val result1 = adapter.schedule(alarm1, AlarmPrecision.EXACT)
-        assertThat(result1, instanceOf<AlarmResult.Scheduled::class.java>)
+        assertThat(result1, instanceOf(AlarmResult.Scheduled::class.java))
 
         val result2 = adapter.schedule(alarm2, AlarmPrecision.EXACT)
-        assertThat(result2, instanceOf<AlarmResult.Scheduled::class.java>)
+        assertThat(result2, instanceOf(AlarmResult.Scheduled::class.java))
 
         val registeredKeys = adapter.registeredKeys()
         assertTrue(registeredKeys.contains(key))

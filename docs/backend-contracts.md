@@ -297,3 +297,51 @@ urutan createdAt/updatedAt yang belum ditetapkan kontrak.
 
 BE-08 belum memasang engine/token, transaksi replace-all, atau SAF; itu tahap
 berikutnya. Pengujian format berada di `backup/BackupValidationTest.kt`.
+
+## BE-09 — Mesin backup atomik (5 Desember 2026)
+
+`backup.BackupEngine` mengimplementasikan `contract.BackupEngine`. AppContainer
+menyediakan `backupEngine` bila database tersedia. Ekspor mengambil satu SELECT
+snapshot Room di bawah `JobDao.mutationGate`, menyalin seluruh field ke DTO,
+menulis serta flush OutputStream pada dispatcher IO. Pemanggil tetap menutup
+kedua stream. `Written` hanya berarti stream berhasil ditulis, bukan file provider
+berhasil ditutup/disimpan. Error read/write dipetakan ke hasil bertipe; cancellation
+sebelum commit diteruskan. Tidak ada picker atau akses URI dalam mesin.
+
+`validateSnapshot` hanya membaca/validasi, lalu menyimpan salinan immutable dalam
+`ValidatedBackupStore`. Token acak bersifat process-local, sekali pakai, dan tidak
+membuka sumber lagi saat commit. `discard` membatalkan konfirmasi tanpa perubahan
+data/alarm. Token hilang, dibuang, atau sudah dipakai menghasilkan INVALID_TOKEN;
+pemanggil wajib membaca, memvalidasi, dan meminta konfirmasi ulang. Token dikonsumsi
+juga pada kegagalan commit. Jangan mempersist token sebagai pengganti snapshot.
+
+`commit(token)` adalah batas konfirmasi eksplisit pemanggil. Lock yang sama dipakai
+save/update/delete/payment `RoomJobGateway`, sepanjang pembatalan alarm lama,
+replace-all `@Transaction`, dan recovery. Pemanggil aplikasi tidak boleh menulis
+langsung ke DAO atau membuat gateway dengan DAO/database instance lain untuk data
+yang sama. SELECT snapshot konsisten; observasi dapat melihat data baru setelah
+commit, sementara mutasi gateway masih menunggu recovery selesai.
+
+Jika pembatalan alarm atau transaksi gagal: data tidak diganti/Room rollback,
+recovery membaca database lama, hasil Error(COMMIT). `Error.remindersNeedRecovery`
+menunjukkan recovery kompensasi juga gagal. Jika transaksi sukses: hasil Success
+meskipun recovery gagal, dengan `remindersNeedRecovery=true`. Exception scheduler
+juga menjadi warning. `retryReminderRecovery()` memakai gate dan database terkini,
+tidak mengimpor ulang atau meminta token. Setelah perubahan alarm dimulai, coroutine
+menyelesaikan commit/kompensasi dalam NonCancellable agar host yang dibatalkan tidak
+meninggalkan operasi separuh jalan; process death tetap perlu recovery lifecycle B.
+
+ID dan timestamp dipertahankan. Insert eksplisit menaikkan sequence AUTOINCREMENT
+SQLite; tidak mereset sequence saat replace-all. Test menggunakan ID 9.000.000.000
+lalu insert generated ID berikutnya. Bila sequence mencapai Long.MAX_VALUE (tetap sah
+menurut BE-08), insert transaksional memilih celah ID positif yang kosong. ID existing
+tetap utuh, termasuk setelah replace-all berikutnya; tidak terjadi overflow/collision.
+
+Graph Room menggunakan scheduler/recovery BE-07 dengan ReminderAlarmPort terinjeksi.
+Default sementara `UnavailableAlarmPort` melaporkan kegagalan schedule, sehingga
+impor job masa depan menghasilkan warning sampai port perangkat dipasang B.
+Tidak mengklaim notifikasi perangkat telah terpasang. Propagasi cancel/stale-cancel
+failure BE-07 diperbaiki agar impor tidak diam-diam mengabaikan kegagalan tersebut.
+`RoomBackupGateway` sementara menolak operasi URI: tidak lagi melaporkan sukses
+fiktif atau mengganti data Room dengan fixture UI. Dialog demo tetap berlabel
+simulasi; integrasi ContentResolver, picker dan dialog produksi tetap BE-18.

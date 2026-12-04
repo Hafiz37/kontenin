@@ -21,6 +21,8 @@ interface BackupEngine {
     suspend fun exportSnapshot(output: OutputStream): BackupWriteResult
     suspend fun validateSnapshot(input: InputStream, maxBytes: Long = DEFAULT_MAX_BYTES): ImportValidationResult
     suspend fun commit(token: ImportSnapshotToken): ImportResult
+    /** Reconcile current DB reminders only; never repeats an import. */
+    suspend fun retryReminderRecovery(): ReminderSyncResult
     fun discard(token: ImportSnapshotToken)
 
     companion object { const val DEFAULT_MAX_BYTES: Long = 10L * 1024 * 1024 }

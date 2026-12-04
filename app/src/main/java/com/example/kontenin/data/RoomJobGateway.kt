@@ -13,6 +13,7 @@ import com.example.kontenin.presentation.PaymentValidator
 import com.example.kontenin.model.Job
 import com.example.kontenin.model.JobDraft
 import com.example.kontenin.util.AppClock
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -32,7 +33,10 @@ class RoomJobGateway(
         dao.observeById(id).map { it?.toModel() }
             .distinctUntilChanged()
 
-    override suspend fun saveJob(draft: JobDraft): JobResult {
+    override suspend fun saveJob(draft: JobDraft): JobResult =
+        dao.mutationGate.withLock { saveJobLocked(draft) }
+
+    private suspend fun saveJobLocked(draft: JobDraft): JobResult {
         val validationError = validateDraft(draft)
         if (validationError != null) {
             return JobResult.Error(validationError)
@@ -88,7 +92,10 @@ class RoomJobGateway(
         }
     }
 
-    override suspend fun updateJob(id: Long, draft: JobDraft): JobResult {
+    override suspend fun updateJob(id: Long, draft: JobDraft): JobResult =
+        dao.mutationGate.withLock { updateJobLocked(id, draft) }
+
+    private suspend fun updateJobLocked(id: Long, draft: JobDraft): JobResult {
         val validationError = validateDraft(draft)
         if (validationError != null) {
             return JobResult.Error(validationError)
@@ -150,7 +157,10 @@ class RoomJobGateway(
         }
     }
 
-    override suspend fun deleteJob(id: Long): DeleteResult {
+    override suspend fun deleteJob(id: Long): DeleteResult =
+        dao.mutationGate.withLock { deleteJobLocked(id) }
+
+    private suspend fun deleteJobLocked(id: Long): DeleteResult {
         return try {
             val rowsAffected = dao.delete(id)
             if (rowsAffected > 0) {
@@ -163,7 +173,10 @@ class RoomJobGateway(
         }
     }
 
-    override suspend fun updatePayment(id: Long, dibayar: Long): PaymentUpdateResult {
+    override suspend fun updatePayment(id: Long, dibayar: Long): PaymentUpdateResult =
+        dao.mutationGate.withLock { updatePaymentLocked(id, dibayar) }
+
+    private suspend fun updatePaymentLocked(id: Long, dibayar: Long): PaymentUpdateResult {
         val existing = dao.getById(id)
             ?: return PaymentUpdateResult.Error("Job tidak ditemukan")
 

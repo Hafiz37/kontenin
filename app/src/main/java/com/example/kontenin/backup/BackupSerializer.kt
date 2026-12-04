@@ -13,7 +13,7 @@ import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 
-/** Caller owns streams. No token/commit/Room integration until BE-09. */
+/** Caller owns streams. Validation and wire format shared by the stream engine. */
 class BackupSerializer {
     private val json = Json { ignoreUnknownKeys = false; isLenient = false; coerceInputValues = false }
 

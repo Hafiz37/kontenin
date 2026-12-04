@@ -24,7 +24,8 @@ sealed interface ImportValidationResult {
 sealed interface ImportResult {
     // A warning is post-commit: never present it as rollback or retry the data replacement.
     data class Success(val importedCount: Int, val remindersNeedRecovery: Boolean = false) : ImportResult
-    data class Error(val message: String, val reason: BackupFailure = BackupFailure.IO) : ImportResult
+    data class Error(val message: String, val reason: BackupFailure = BackupFailure.IO,
+        val remindersNeedRecovery: Boolean = false) : ImportResult
 }
 
 /** URI adapter: opens/closes streams, delegates to BackupEngine; does not launch pickers. */

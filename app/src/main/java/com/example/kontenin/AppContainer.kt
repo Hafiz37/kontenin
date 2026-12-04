@@ -31,6 +31,11 @@ class AppContainer(
     val jobMutationCoordinator: JobMutationCoordinator,
     val reminderTimeCalculator: ReminderTimeCalculator
 ) {
+    /** Core stream service; URI/picker integration remains BE-18. */
+    val backupEngine = database?.let {
+        com.example.kontenin.backup.BackupEngine(it.jobDao(), reminderScheduler, reminderRecovery, clock)
+    }
+
     // ViewModel Factories (FE-07+)
     
     fun createHomeViewModel(): HomeViewModel {
