@@ -18,6 +18,7 @@ import kotlinx.coroutines.runBlocking
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.*
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +41,11 @@ class AlarmAdapterTest {
             dispatcher = Dispatchers.Unconfined,
             exactAlarmPermissionChecker = { true }
         )
+    }
+
+    @After
+    fun cleanUp() = runBlocking {
+        adapter.registeredKeys().forEach { adapter.cancel(it) }
     }
 
     @Test
@@ -100,7 +106,10 @@ class AlarmAdapterTest {
     fun capabilitiesReturnsCorrectPermissions() = runBlocking {
         val capabilities = adapter.capabilities()
         assertNotNull(capabilities)
-        assertTrue(capabilities.notificationsAllowed)
+        val expectedNotifications = android.os.Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        assertEquals(expectedNotifications, capabilities.notificationsAllowed)
         assertTrue(capabilities.exactAlarmsAllowed)
     }
 

@@ -1,5 +1,10 @@
 # BE-10 — Laporan verifikasi fondasi data
 
+> Pengujian ulang pada POCO X3 GT Android 13 melalui USB: lihat
+> [laporan perangkat USB](backend-usb-test-report.md). Hasil terbaru: 56 instrumentasi,
+> 205 JVM, dan 7 server lulus; lint 0 error, 79 warning, 1 hint.
+> Angka dan blocker emulator di bawah adalah catatan pengujian sebelumnya.
+
 Tanggal: 5 Desember 2026 (Asia/Jakarta). Baseline BE-09 `856eb73` berada di
 ancestry branch aktif dan `main` lokal. Remote tidak diperiksa. Tidak membuat
 commit/merge dan tidak mengimplementasikan BE-11–BE-20.

@@ -4,6 +4,7 @@ import android.view.ContextThemeWrapper
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -14,6 +15,8 @@ class ApplicationScopeTest {
             lateinit var original: AppContainer
             scenario.onActivity { activity ->
                 original = activity.appContainer
+                assertTrue(original.jobGateway is com.example.kontenin.data.RoomJobGateway)
+                assertTrue(original.catalogGateway is com.example.kontenin.data.remote.HttpCatalogGateway)
                 assertSame(original, (activity.application as KonteninApplication).container)
                 assertSame(original, ContextThemeWrapper(activity, 0).appContainer)
             }

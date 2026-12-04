@@ -82,3 +82,28 @@ fisik tetap diuji pada BE-14/19. Server tetap dapat dijalankan manual pada port 
 
 Lihat [handoff A ke B](../docs/backend-foundation-handoff.md) dan
 [hasil verifikasi fondasi](../docs/backend-data-test-report.md).
+
+## Perangkat fisik melalui USB (ADB reverse)
+
+Tidak perlu satu jaringan Wi-Fi. Aktifkan USB debugging, pastikan perangkat
+berstatus `device` pada `adb devices -l`, lalu dari root proyek:
+
+```bash
+adb -s SERIAL_HANDPHONE reverse tcp:3000 tcp:3000
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest \
+  -PcatalogDebugBaseUrl=http://127.0.0.1:3000/
+adb -s SERIAL_HANDPHONE install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s SERIAL_HANDPHONE install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s SERIAL_HANDPHONE shell am instrument -w -r \
+  -e liveCatalog true \
+  -e class com.example.kontenin.data.CatalogDeviceIntegrationTest \
+  com.example.kontenin.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Ganti `SERIAL_HANDPHONE` dengan serial dari ADB. Jalankan `npm start` di
+`server/` pada terminal terpisah sebelum test. Test opt-in ini menggunakan
+`CatalogGateway` milik Application untuk daftar, seluruh detail, dan HTTP 404;
+tanpa server, test gagal. Tanpa argumen `liveCatalog=true`, test ini dilewati
+agar suite biasa tetap dapat berjalan offline. Mapping USB perlu dipasang ulang
+setelah koneksi/perangkat direset. URL localhost di sini menjangkau laptop karena
+ada ADB reverse. Layar katalog masih merupakan integrasi BE-12–BE-14.
