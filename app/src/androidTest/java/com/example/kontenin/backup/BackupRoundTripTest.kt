@@ -31,6 +31,28 @@ class BackupRoundTripTest {
         }
     }
 
+    @Test fun thousandJobsRoundTripAndRecoveryRetryPreserveEveryRow() = runBlocking {
+        BackupTestFixture().use { f ->
+            val rows = (1L..1000L).map { f.old.copy(id = it, catatan = "Job $it 🇮🇩") }
+            f.dao.replaceAll(rows)
+            val output = java.io.ByteArrayOutputStream()
+            assertEquals(BackupWriteResult.Written(1000), f.engine.exportSnapshot(output))
+            f.dao.replaceAll(emptyList())
+            val validated = f.engine.validateSnapshot(output.toByteArray().inputStream()) as ImportValidationResult.Valid
+            assertEquals(1000, validated.jobCount)
+            f.port.failSchedule = true
+            assertEquals(ImportResult.Success(1000, true), f.engine.commit(validated.token))
+            assertEquals(rows, f.dao.snapshot().sortedBy { it.id })
+            f.dao.updatePayment(500, 123, 456)
+            f.port.failSchedule = false
+            assertFalse(f.engine.retryReminderRecovery().needsRecovery)
+            assertEquals(4000, f.port.alarms.size)
+            assertEquals(rows.map { if (it.id == 500L) it.copy(dibayar = 123, updatedAt = 456) else it },
+                f.dao.snapshot().sortedBy { it.id })
+            assertEquals(BackupFailure.INVALID_TOKEN, (f.engine.commit(validated.token) as ImportResult.Error).reason)
+        }
+    }
+
     @Test fun highIdAdvancesNextGeneratedId() = runBlocking {
         BackupTestFixture().use { f ->
             assertEquals(ImportResult.Success(1), f.engine.commit(f.token()))

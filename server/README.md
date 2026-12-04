@@ -64,3 +64,21 @@ npm test
 
 Suite menggunakan HTTP request lokal untuk memeriksa status, body, content type,
 validasi startup, error internal dan perubahan katalog setelah restart.
+
+## Gerbang fondasi BE-10
+
+Setelah `npm ci`, dari root repository jalankan:
+
+```bash
+./gradlew :app:testDebugUnitTest --tests 'com.example.kontenin.data.CatalogServerIntegrationTest'
+```
+
+Test JVM ini menjalankan `src/server.js` melalui `startServer({port: 0})`, membaca
+port dinamis, lalu memakai `HttpCatalogGateway` produksi untuk daftar, seluruh
+detail dan 404. Test menutup proses server dan koneksi setelah selesai. Node wajib
+tersedia di PATH; kegagalan startup membuat test gagal, bukan skip. Ini bukti klien
+Kotlin menerima respons Express nyata tanpa Fragment; jangkauan jaringan Android
+fisik tetap diuji pada BE-14/19. Server tetap dapat dijalankan manual pada port 3000.
+
+Lihat [handoff A ke B](../docs/backend-foundation-handoff.md) dan
+[hasil verifikasi fondasi](../docs/backend-data-test-report.md).

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.reminder.ReminderRecoveryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.252Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.058">
+  <properties/>
+  <testcase name="recover handles empty database" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.01"/>
+  <testcase name="recover schedules all future reminders for jobs in database" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.005"/>
+  <testcase name="editing job into past cancels old future alarms" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.006"/>
+  <testcase name="recover cancels stale alarms not in database" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.007"/>
+  <testcase name="large job id does not cause collision" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.003"/>
+  <testcase name="schedule then cancel uses same identity" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.004"/>
+  <testcase name="recover skips past reminders" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.005"/>
+  <testcase name="recover handles multiple jobs with different dates" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.013"/>
+  <testcase name="recover is idempotent" classname="com.example.kontenin.reminder.ReminderRecoveryTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

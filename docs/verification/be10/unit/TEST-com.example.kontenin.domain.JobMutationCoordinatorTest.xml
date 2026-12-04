@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.domain.JobMutationCoordinatorTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:28.501Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.045">
+  <properties/>
+  <testcase name="updateJobAndPaymentHandleSchedulerFailuresGracefully" classname="com.example.kontenin.domain.JobMutationCoordinatorTest" time="0.027"/>
+  <testcase name="postCommitSchedulerFailureIsObservableAndNeverRepeatsInsert" classname="com.example.kontenin.domain.JobMutationCoordinatorTest" time="0.004"/>
+  <testcase name="cancelRunsOnlyAfterSuccessfulDelete" classname="com.example.kontenin.domain.JobMutationCoordinatorTest" time="0.004"/>
+  <testcase name="legacyApiDelegationReturnsResultsCorrectly" classname="com.example.kontenin.domain.JobMutationCoordinatorTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

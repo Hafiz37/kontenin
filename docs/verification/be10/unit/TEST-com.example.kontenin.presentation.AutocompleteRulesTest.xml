@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.AutocompleteRulesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:28.554Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.032">
+  <properties/>
+  <testcase name="simpan nilai baru yang belum pernah ada tetap mempertahankan teks setelah rapikan spasi" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.002"/>
+  <testcase name="pencarian cocok dengan substring tanpa membedakan huruf besar kecil" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.011"/>
+  <testcase name="ejaan yang tercatat paling awal digunakan sebagai saran representatif" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.001"/>
+  <testcase name="simpan dengan spasi berlebih dan kapital berbeda memakai ejaan lama" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.01"/>
+  <testcase name="normalizeSpacing merapikan spasi awal akhir dan spasi ganda" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.0"/>
+  <testcase name="frekuensi seri diurutkan alfabet secara deterministik" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.001"/>
+  <testcase name="simpan ejaan dengan beberapa varian di fixture memilih ejaan paling awal" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.0"/>
+  <testcase name="data lebih dari 5 item hanya mengembalikan 5 teratas berdasarkan frekuensi" classname="com.example.kontenin.presentation.AutocompleteRulesTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

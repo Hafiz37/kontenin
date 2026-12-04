@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.BackupControllerTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:28.591Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.267">
+  <properties/>
+  <testcase name="step 3 - fixture schema lebih baru ditolak sebelum konfirmasi dan data lama utuh" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.018"/>
+  <testcase name="step 3 - fixture rusak ditolak sebelum konfirmasi dan data lama utuh" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.001"/>
+  <testcase name="step 5 - ekspor dibatalkan memunculkan snackbar gagal dengan opsi coba lagi (EC-18)" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.005"/>
+  <testcase name="step 1 - pilih fixture 3 job valid memunculkan konfirmasi 3 job dan batal menjaga data lama" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.001"/>
+  <testcase name="step 2 - setujui Ganti Data mengganti koleksi demo menjadi tepat 3 job" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.005"/>
+  <testcase name="step 5 - ekspor sukses diberi label simulasi dan nama saran YYYYMMDD" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.007"/>
+  <testcase name="step 4 - ketuk berulang saat busy tidak memicu proses kedua" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.223"/>
+  <testcase name="step 4 - simulasi gagal proses menjaga koleksi lama utuh (rollback)" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.001"/>
+  <testcase name="step 5 - ekspor gagal memunculkan snackbar gagal dengan opsi coba lagi (EC-18)" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.003"/>
+  <testcase name="step 3 - fixture dengan satu job invalid ditolak sebelum konfirmasi dan data lama utuh" classname="com.example.kontenin.presentation.BackupControllerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

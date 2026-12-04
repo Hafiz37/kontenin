@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.RecapViewModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.175Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.017">
+  <properties/>
+  <testcase name="adding jobs reactively updates summary, sources, and receivables" classname="com.example.kontenin.presentation.RecapViewModelTest" time="0.012"/>
+  <testcase name="initial empty gateway shows zero summary and empty lists" classname="com.example.kontenin.presentation.RecapViewModelTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

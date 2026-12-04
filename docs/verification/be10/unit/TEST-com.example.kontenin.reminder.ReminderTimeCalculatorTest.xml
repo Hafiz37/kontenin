@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.reminder.ReminderTimeCalculatorTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.316Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.009">
+  <properties/>
+  <testcase name="handles month boundary correctly" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.002"/>
+  <testcase name="H-7 H-3 H-1 at 08-00 WIB and 3 hours before for future event" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.0"/>
+  <testcase name="handles year boundary correctly" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.001"/>
+  <testcase name="large job id does not affect calculation" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.0"/>
+  <testcase name="skips past reminders for event today" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.001"/>
+  <testcase name="different reminder kinds produce correct times" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.001"/>
+  <testcase name="skips past reminders for event less than 3 hours away" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.0"/>
+  <testcase name="skipped count matches past reminders" classname="com.example.kontenin.reminder.ReminderTimeCalculatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

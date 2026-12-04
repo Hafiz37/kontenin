@@ -29,9 +29,22 @@ class ReminderSchedulerImpl(
         val reminderTimes = timeCalculator.calculateReminderTimes(job)
         val skippedCount = timeCalculator.calculateSkippedCount(job)
         
+        val activeKinds = reminderTimes.map { it.kind }.toSet()
+        val unusedKinds = ReminderKind.values().filter { it !in activeKinds }
+
         var scheduledCount = 0
         var needsRecovery = false
-        
+
+        for (kind in unusedKinds) {
+            val key = ReminderKey(job.id, kind)
+            val result = alarmPort.cancel(key)
+            if (result is AlarmResult.Cancelled) {
+                registeredKeysFlow.value = registeredKeysFlow.value - key
+            } else {
+                needsRecovery = true
+            }
+        }
+
         for (reminderTime in reminderTimes) {
             val key = ReminderKey(job.id, reminderTime.kind)
             val alarm = ReminderAlarm(key, reminderTime.triggerAtMillis)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.SettingsViewModelTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.199Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.048">
+  <properties/>
+  <testcase name="uji pengingat saat izin aktif menghasilkan status dijadwalkan" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.013"/>
+  <testcase name="buka pengaturan gagal menghasilkan error userMessage" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.004"/>
+  <testcase name="kedua izin aktif menghilangkan banner peringatan" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.003"/>
+  <testcase name="status izin default belum aktif memunculkan banner peringatan di Pengaturan" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.001"/>
+  <testcase name="buka pengaturan memanggil externalActionGateway" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.005"/>
+  <testcase name="toggle izin mengubah status dan banner secara reaktif" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.004"/>
+  <testcase name="uji pengingat saat izin belum aktif menghasilkan status ditolak" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.009"/>
+  <testcase name="tampilkan dan sembunyikan dialog baterai" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.003"/>
+  <testcase name="uji pengingat saat terjadi error sistem simulasi menghasilkan status gagal" classname="com.example.kontenin.presentation.SettingsViewModelTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

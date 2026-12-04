@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.PaymentValidatorTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.143Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.005">
+  <properties/>
+  <testcase name="parseDibayar handles empty and digit strings correctly" classname="com.example.kontenin.presentation.PaymentValidatorTest" time="0.0"/>
+  <testcase name="validateDibayar negative returns Negative error" classname="com.example.kontenin.presentation.PaymentValidatorTest" time="0.003"/>
+  <testcase name="validateDibayar exceeding fee returns ExceedsFee error" classname="com.example.kontenin.presentation.PaymentValidatorTest" time="0.001"/>
+  <testcase name="isLunas correctly evaluates paid status" classname="com.example.kontenin.presentation.PaymentValidatorTest" time="0.0"/>
+  <testcase name="isMarkPaidVisible shows only when unpaid and fee is greater than zero" classname="com.example.kontenin.presentation.PaymentValidatorTest" time="0.0"/>
+  <testcase name="validateDibayar within 0 to fee is valid" classname="com.example.kontenin.presentation.PaymentValidatorTest" time="0.0"/>
+  <testcase name="validateDibayarText validates text inputs and overflow" classname="com.example.kontenin.presentation.PaymentValidatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

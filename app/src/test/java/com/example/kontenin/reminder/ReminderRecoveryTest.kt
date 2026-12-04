@@ -169,6 +169,13 @@ class ReminderRecoveryTest {
         assertEquals(8, fakeAlarmPort.scheduledAlarms.size)
     }
 
+    @Test
+    fun `editing job into past cancels old future alarms`() = runBlocking {
+        scheduler.schedule(createJob(42L))
+        scheduler.schedule(createJob(42L, LocalDate.of(2026, 10, 1).toEpochDay()))
+        assertTrue(fakeAlarmPort.registeredKeys.isEmpty())
+    }
+
     private class FakeReminderAlarmPort : ReminderAlarmPort {
         var registeredKeys = mutableSetOf<ReminderKey>()
         val scheduledAlarms = mutableListOf<ReminderAlarm>()

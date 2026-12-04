@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.JobDetailViewModelTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:28.883Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.089">
+  <properties/>
+  <testcase name="empty or blank shareloc hides Maps button" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.051"/>
+  <testcase name="non existent job ID sets isJobNotFound to true" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.001"/>
+  <testcase name="edit payment exceeding fee shows inline error and keeps existing paid value" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.003"/>
+  <testcase name="edit payment to valid amount updates fee, paid, and remaining" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.003"/>
+  <testcase name="invalid shareloc prefix hides Maps button" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.002"/>
+  <testcase name="load existing job populates all UI state fields correctly" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.003"/>
+  <testcase name="simulated update payment failure keeps old amount and supports retry" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.004"/>
+  <testcase name="delete cancellation leaves job unchanged in gateway" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.003"/>
+  <testcase name="mark paid sets dibayar equal to fee and hides mark paid button and chip" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.003"/>
+  <testcase name="open maps failure shows PRD error message and hides button per D-11" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.004"/>
+  <testcase name="job with fee 0 does not show mark paid button and dismiss dialog preserves paid amount" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.002"/>
+  <testcase name="delete confirmation successfully deletes job and sets isDeleted" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.003"/>
+  <testcase name="valid shareloc records intent event in demo adapter when opened" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.003"/>
+  <testcase name="delete failure keeps detail open and displays error message" classname="com.example.kontenin.presentation.JobDetailViewModelTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

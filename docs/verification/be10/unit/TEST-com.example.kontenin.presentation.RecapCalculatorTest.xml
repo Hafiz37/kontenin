@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.RecapCalculatorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.151Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.017">
+  <properties/>
+  <testcase name="empty period returns zero summary and empty sources" classname="com.example.kontenin.presentation.RecapCalculatorTest" time="0.002"/>
+  <testcase name="job with fee zero or not yet ended is not a receivable" classname="com.example.kontenin.presentation.RecapCalculatorTest" time="0.002"/>
+  <testcase name="testing step 1 and 2 - summary today and receivables list" classname="com.example.kontenin.presentation.RecapCalculatorTest" time="0.003"/>
+  <testcase name="week crossing month boundary correctly filters Monday to Sunday" classname="com.example.kontenin.presentation.RecapCalculatorTest" time="0.004"/>
+  <testcase name="calculateSourceRecaps groups by source with accurate totals" classname="com.example.kontenin.presentation.RecapCalculatorTest" time="0.003"/>
+  <testcase name="switch period changes summary while receivables remain constant" classname="com.example.kontenin.presentation.RecapCalculatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

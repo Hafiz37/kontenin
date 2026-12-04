@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.backup.BackupValidationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:23.550Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="1.5">
+  <properties/>
+  <testcase name="invalidJobRejectsEntireDocument" classname="com.example.kontenin.backup.BackupValidationTest" time="0.282"/>
+  <testcase name="numericOverflowFractionsAndQuotedNumbersRejected" classname="com.example.kontenin.backup.BackupValidationTest" time="0.068"/>
+  <testcase name="validBusinessBoundariesAndRepresentableTimestamps" classname="com.example.kontenin.backup.BackupValidationTest" time="0.004"/>
+  <testcase name="invalidExportWritesNothingAndIoFailuresPropagate" classname="com.example.kontenin.backup.BackupValidationTest" time="0.108"/>
+  <testcase name="roundTripEveryFieldAndEmptyOptionals" classname="com.example.kontenin.backup.BackupValidationTest" time="0.008"/>
+  <testcase name="appAndUnsupportedSchemasAreRejected" classname="com.example.kontenin.backup.BackupValidationTest" time="0.007"/>
+  <testcase name="malformedJsonAndUtf8Rejected" classname="com.example.kontenin.backup.BackupValidationTest" time="0.009"/>
+  <testcase name="everyFieldMustExistAndHaveCorrectNonNullType" classname="com.example.kontenin.backup.BackupValidationTest" time="0.114"/>
+  <testcase name="byteBoundaryReadsOnlyLimitPlusOneAndLeavesStreamOpen" classname="com.example.kontenin.backup.BackupValidationTest" time="0.483"/>
+  <testcase name="jobCountBoundaryAndClearError" classname="com.example.kontenin.backup.BackupValidationTest" time="0.415"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

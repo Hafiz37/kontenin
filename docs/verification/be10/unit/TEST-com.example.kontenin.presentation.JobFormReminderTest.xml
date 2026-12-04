@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.JobFormReminderTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:28.976Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.065">
+  <properties/>
+  <testcase name="permission callback cancelled saves only once" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.03"/>
+  <testcase name="simpan pertama lalu pilih Lanjut memberikan izin dan menyimpan job" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.005"/>
+  <testcase name="simpan job dengan acara 1 bulan ke depan menjadwalkan semua pengingat tanpa dilewati" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.008"/>
+  <testcase name="simpan pertama memunculkan dialog penjelasan notifikasi saat izin NotRequested" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.004"/>
+  <testcase name="simpan pertama lalu tolak izin, job tetap ada dan izin tercatat ditolak" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.005"/>
+  <testcase name="simpan pertama lalu pilih Nanti tetap menyimpan job" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.006"/>
+  <testcase name="simpan job dengan acara yang terlalu dekat menandai pengingat dilewati" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.004"/>
+  <testcase name="simulasi ketuk notifikasi membuka job jika ada dan mengembalikan null jika job sudah dihapus" classname="com.example.kontenin.presentation.JobFormReminderTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

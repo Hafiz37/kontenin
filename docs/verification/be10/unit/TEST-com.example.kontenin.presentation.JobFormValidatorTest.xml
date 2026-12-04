@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.JobFormValidatorTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.051Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.019">
+  <properties/>
+  <testcase name="form terisi lengkap dan valid menghasilkan error map kosong" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.0"/>
+  <testcase name="form kosong menghasilkan error pada semua field wajib dan error pertama adalah nama pengantin 1" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.004"/>
+  <testcase name="dibayar tidak boleh melebihi fee dan penurunan fee memunculkan error" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.002"/>
+  <testcase name="jam mulai wajib diisi dan berada pada 0 sampai 1439" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.0"/>
+  <testcase name="acara dan sumber job wajib dan batas 50 karakter" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.001"/>
+  <testcase name="nama pengantin batas 50 karakter valid dan 51 karakter ditolak" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.001"/>
+  <testcase name="durasi 0,5 dan 24 valid dengan koma maupun titik" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.001"/>
+  <testcase name="tombol Lunas hanya aktif pada fee valid dan lebih dari 0" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.0"/>
+  <testcase name="alamat batas 300 karakter valid dan 301 ditolak" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.003"/>
+  <testcase name="durasi di luar rentang atau bukan kelipatan 0,5 ditolak" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.001"/>
+  <testcase name="tanggal wajib diisi dan tanggal masa lalu diperbolehkan" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.0"/>
+  <testcase name="fee kosong, 0, negatif, dan overflow ditangani dengan benar" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.0"/>
+  <testcase name="catatan batas 1000 karakter valid dan 1001 ditolak" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.0"/>
+  <testcase name="nama pengantin wajib diisi dan trim whitespace" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.001"/>
+  <testcase name="shareloc opsional dan bila diisi harus diawali http atau https" classname="com.example.kontenin.presentation.JobFormValidatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

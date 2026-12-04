@@ -345,3 +345,19 @@ failure BE-07 diperbaiki agar impor tidak diam-diam mengabaikan kegagalan terseb
 `RoomBackupGateway` sementara menolak operasi URI: tidak lagi melaporkan sukses
 fiktif atau mengganti data Room dengan fixture UI. Dialog demo tetap berlabel
 simulasi; integrasi ContentResolver, picker dan dialog produksi tetap BE-18.
+
+## BE-10 — Baseline dan titik serah terima
+
+Kontrak BE-01–BE-09 tetap berlaku. Setup graph/server, batas adapter sementara dan
+seluruh checklist BE-11–BE-20 ada di
+[backend-foundation-handoff.md](backend-foundation-handoff.md). Hasil pengujian
+aktual beserta blocker ada di [backend-data-test-report.md](backend-data-test-report.md).
+
+Room tetap v1 dengan identity hash `a54683d2b24c90134a7872196b1f3a4a`, baseline
+`app/schemas/com.example.kontenin.data.local.KonteninDatabase/1.json`. Perubahan
+skema sesudah baseline wajib migrasi dan test preservasi data; jangan destructive
+migration. Tidak ada perubahan skema atau signature HTTP/backup pada BE-10.
+
+`CatalogServerIntegrationTest` menjalankan Express produksi dan HttpCatalogGateway
+pada JVM tanpa Fragment. Test mock HTTP tetap menguji timeout/error/cancellation;
+keduanya tidak menggantikan verifikasi akses jaringan pada perangkat Android.

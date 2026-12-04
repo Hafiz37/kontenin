@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.demo.DemoConflictRulesTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:28.308Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.016">
+  <properties/>
+  <testcase name="ubah job yang menabrak job orang lain tetap terdeteksi" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.003"/>
+  <testcase name="ubah job dengan jadwal sama tidak bentrok dengan dirinya sendiri" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.001"/>
+  <testcase name="job 22_00-02_00 bertemu job hari berikut pukul 01_00 terdeteksi bentrok" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.005"/>
+  <testcase name="job 24 jam pada hari D tumpang tindih dengan job pada hari D+1" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.001"/>
+  <testcase name="job pada tanggal minus 2 hari atau plus 2 hari diabaikan dari kandidat" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.0"/>
+  <testcase name="job 10_00-14_00 bertemu 13_59-15_00 pada hari yang sama terdeteksi bentrok" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.001"/>
+  <testcase name="job 22_00-02_00 bertemu job hari berikut pukul 02_00 pas selesai bukan bentrok" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.0"/>
+  <testcase name="jadwal yang menabrak beberapa job sekaligus mengembalikan seluruh konflik" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.002"/>
+  <testcase name="job 10_00-14_00 bertemu 14_00-16_00 pada hari yang sama bukan bentrok" classname="com.example.kontenin.demo.DemoConflictRulesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

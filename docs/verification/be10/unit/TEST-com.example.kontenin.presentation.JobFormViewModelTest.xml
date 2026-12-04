@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.presentation.JobFormViewModelTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:29.074Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.067">
+  <properties/>
+  <testcase name="dialog bentrok aksi Tetap Simpan menyimpan job tepat satu kali" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.005"/>
+  <testcase name="validasi saat blur dan perbaikan input seketika menghilangkan error" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.004"/>
+  <testcase name="klik Lunas mengisi dibayar sama dengan fee dan menurunkan fee memunculkan error" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.003"/>
+  <testcase name="job 10_00-14_00 bertemu 14_00-16_00 tidak memicu dialog bentrok dan langsung tersimpan" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.006"/>
+  <testcase name="job mulai 13_59 tumpang tindih dengan job 10_00-14_00 memicu dialog bentrok" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.006"/>
+  <testcase name="fokus field memicu pembaruan saran autocomplete maksimal 5 item" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.001"/>
+  <testcase name="dialog bentrok aksi Kembali mempertahankan draft tanpa simpan" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.004"/>
+  <testcase name="ubah job dengan jadwal yang sama tidak bentrok dengan dirinya sendiri" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.011"/>
+  <testcase name="hapus job demo memperbarui daftar saran autocomplete secara reaktif" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.003"/>
+  <testcase name="simpan sumber dengan spasi berlebih dan kapital berbeda memakai ejaan lama" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.006"/>
+  <testcase name="job 22_00-02_00 bertemu job hari berikut pukul 01_00 memicu dialog bentrok" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.003"/>
+  <testcase name="lunas hanya aktif saat fee valid dan lebih dari 0" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.001"/>
+  <testcase name="ketik resepsi dan pilih saran lalu edit menjadi teks baru tetap diperbolehkan" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.003"/>
+  <testcase name="simpan form kosong tidak menyimpan dan fokus menuju error pertama nama pengantin 1" classname="com.example.kontenin.presentation.JobFormViewModelTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

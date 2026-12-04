@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.kontenin.contract.BackendFoundationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-04T18:50:25.060Z" hostname="gopal-ichiro-PORTEGE-R30-C" time="0.054">
+  <properties/>
+  <testcase name="discard failure and unknown URI preserve data" classname="com.example.kontenin.contract.BackendFoundationTest" time="0.038"/>
+  <testcase name="document contract rejects file paths and accepts encoded content URI" classname="com.example.kontenin.contract.BackendFoundationTest" time="0.002"/>
+  <testcase name="reminder identities isolate jobs and replace edits" classname="com.example.kontenin.contract.BackendFoundationTest" time="0.006"/>
+  <testcase name="snapshot requires validation and is consumed once" classname="com.example.kontenin.contract.BackendFoundationTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
