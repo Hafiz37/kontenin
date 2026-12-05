@@ -19,8 +19,18 @@ import com.example.kontenin.ui.catalog.CatalogDetailFragment
 import com.example.kontenin.ui.catalog.CatalogDetailScreen
 import com.example.kontenin.ui.catalog.CatalogListFragment
 import com.example.kontenin.ui.catalog.CatalogListScreen
-import com.example.kontenin.ui.catalog.FakeCatalogData
 import com.example.kontenin.ui.theme.KonteninTheme
+import com.example.kontenin.contract.CatalogEvent
+
+internal object FakeCatalogData {
+    val events: List<CatalogEvent> = listOf(
+        CatalogEvent(id = "akad", name = "Akad", description = "Pelaksanaan akad nikah."),
+        CatalogEvent(id = "resepsi", name = "Resepsi", description = "Perayaan dan penerimaan tamu pernikahan."),
+        CatalogEvent(id = "lamaran", name = "Lamaran", description = "Pertemuan keluarga untuk prosesi lamaran."),
+    )
+
+    fun findById(id: String?): CatalogEvent? = events.firstOrNull { it.id == id }
+}
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

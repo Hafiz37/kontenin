@@ -329,4 +329,15 @@
     <string name="catalog_not_found">Acara tidak ditemukan (%s)</string>
     <string name="action_view_catalog">Lihat katalog acara</string>
     <string name="action_use_event">Gunakan acara ini</string>
+
+    <!-- Catalog BE-14: Loading, Empty, Error, Retry, Offline -->
+    <string name="catalog_loading">Memuat katalog…</string>
+    <string name="catalog_empty">Belum ada acara di katalog.</string>
+    <string name="catalog_error_network">Tidak ada koneksi internet. Katalog tidak tersedia.</string>
+    <string name="catalog_error_timeout">Waktu habis memuat katalog.</string>
+    <string name="catalog_error_http">Gagal memuat katalog (kode %d).</string>
+    <string name="catalog_error_invalid">Data katalog tidak valid.</string>
+    <string name="catalog_error_unknown">Terjadi kesalahan memuat katalog.</string>
+    <string name="action_retry">Coba lagi</string>
+    <string name="catalog_offline_manual_fallback">Katalog tidak tersedia offline. Anda tetap bisa mengisi acara manual.</string>
 </resources>

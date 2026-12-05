@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,6 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -35,38 +37,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.commit
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.example.kontenin.R
 import com.example.kontenin.contract.CatalogEvent
+import com.example.kontenin.contract.CatalogFailure
+import com.example.kontenin.presentation.catalog.CatalogListState
+import com.example.kontenin.presentation.catalog.CatalogViewModel
+import com.example.kontenin.ui.components.KonteninPrimaryButton
 import com.example.kontenin.ui.theme.KonteninTheme
 
-internal object FakeCatalogData {
-    val events: List<CatalogEvent> = listOf(
-        CatalogEvent(
-            id = "akad",
-            name = "Akad",
-            description = "Pelaksanaan akad nikah.",
-        ),
-        CatalogEvent(
-            id = "resepsi",
-            name = "Resepsi",
-            description = "Perayaan dan penerimaan tamu pernikahan.",
-        ),
-        CatalogEvent(
-            id = "lamaran",
-            name = "Lamaran",
-            description = "Pertemuan keluarga untuk prosesi lamaran.",
-        ),
-    )
-
-    fun findById(id: String?): CatalogEvent? = events.firstOrNull { it.id == id }
-}
-
 /**
- * Fragment daftar katalog acara (BE-12).
- * Menggunakan data fake untuk tahap ini dengan ComposeView terikat lifecycle view.
+ * Fragment daftar katalog acara (BE-12, BE-14).
+ * Menggunakan CatalogViewModel dan HttpCatalogGateway dengan ComposeView terikat lifecycle view.
+ * Mendukung loading, kosong, error, dan retry.
  */
 class CatalogListFragment : Fragment() {
+
+    private val viewModel: CatalogViewModel by viewModels(
+        ownerProducer = { requireActivity() },
+        factoryProducer = { (requireActivity().applicationContext as com.example.kontenin.KonteninApplication).container.createCatalogViewModel() }
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -79,12 +70,14 @@ class CatalogListFragment : Fragment() {
             )
             setContent {
                 KonteninTheme {
+                    val listState by viewModel.listState.observeAsState(CatalogListState.Loading)
                     CatalogListScreen(
-                        events = FakeCatalogData.events,
+                        listState = listState,
                         onNavigateBack = {
                             requireActivity().onBackPressedDispatcher.onBackPressed()
                         },
                         onEventClick = ::navigateToDetail,
+                        onRetry = { viewModel.loadList() },
                     )
                 }
             }
@@ -116,9 +109,10 @@ class CatalogListFragment : Fragment() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CatalogListScreen(
-    events: List<CatalogEvent>,
+    listState: CatalogListState,
     onNavigateBack: () -> Unit,
     onEventClick: (catalogId: String) -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = KonteninTheme.colorScheme
@@ -153,42 +147,125 @@ internal fun CatalogListScreen(
             )
         },
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(dimensions.screenMargin),
-            verticalArrangement = Arrangement.spacedBy(dimensions.cardSpacing),
-        ) {
-            items(events, key = { it.id }) { event ->
-                Surface(
+        when (listState) {
+            is CatalogListState.Loading -> {
+                CenteredContent {
+                    Text(
+                        text = stringResource(R.string.catalog_loading),
+                        style = customType.body,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+            is CatalogListState.Empty -> {
+                CenteredContent {
+                    Text(
+                        text = stringResource(R.string.catalog_empty),
+                        style = customType.body,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+            is CatalogListState.Error -> {
+                ErrorContent(
+                    message = when (listState.failure) {
+                        is CatalogFailure.Network -> stringResource(R.string.catalog_error_network)
+                        is CatalogFailure.Timeout -> stringResource(R.string.catalog_error_timeout)
+                        is CatalogFailure.Http -> stringResource(R.string.catalog_error_http, listState.failure.statusCode)
+                        is CatalogFailure.InvalidResponse -> stringResource(R.string.catalog_error_invalid)
+                    },
+                    offlineMessage = stringResource(R.string.catalog_offline_manual_fallback),
+                    onRetry = listState.retryAction,
+                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
+                )
+            }
+            is CatalogListState.Success -> {
+                LazyColumn(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = dimensions.minTouchTarget)
-                        .clickable(role = Role.Button) { onEventClick(event.id) },
-                    shape = KonteninTheme.shapes.medium,
-                    color = colors.surface,
-                    border = BorderStroke(1.dp, colors.outlineVariant),
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(dimensions.screenMargin),
+                    verticalArrangement = Arrangement.spacedBy(dimensions.cardSpacing),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(dimensions.cardPadding),
-                    ) {
-                        Text(
-                            text = event.name,
-                            style = customType.cardTitle,
-                            color = colors.onSurface,
-                        )
-                        Spacer(modifier = Modifier.height(spacing.space1))
-                        Text(
-                            text = event.description,
-                            style = customType.bodySmall,
-                            color = colors.onSurfaceVariant,
-                        )
+                    items(listState.events, key = { it.id }) { event ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = dimensions.minTouchTarget)
+                                .clickable(role = Role.Button) { onEventClick(event.id) },
+                            shape = KonteninTheme.shapes.medium,
+                            color = colors.surface,
+                            border = BorderStroke(1.dp, colors.outlineVariant),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(dimensions.cardPadding),
+                            ) {
+                                Text(
+                                    text = event.name,
+                                    style = customType.cardTitle,
+                                    color = colors.onSurface,
+                                )
+                                Spacer(modifier = Modifier.height(spacing.space1))
+                                Text(
+                                    text = event.description,
+                                    style = customType.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CenteredContent(content: @Composable () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun ErrorContent(
+    message: String,
+    offlineMessage: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = KonteninTheme.colorScheme
+    val spacing = KonteninTheme.spacing
+    val customType = KonteninTheme.customTypography
+    val dimensions = KonteninTheme.dimensions
+
+    androidx.compose.foundation.layout.Column(
+        modifier = modifier,
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Text(
+            text = message,
+            style = customType.body,
+            color = colors.error,
+            textAlign = androidx.compose.ui.text.TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(spacing.space2))
+        Text(
+            text = offlineMessage,
+            style = customType.bodySmall,
+            color = colors.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(spacing.space3))
+        KonteninPrimaryButton(
+            text = stringResource(R.string.action_retry),
+            onClick = onRetry,
+        )
     }
 }

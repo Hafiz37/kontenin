@@ -5,6 +5,7 @@ import com.example.kontenin.contract.*
 import com.example.kontenin.domain.JobMutationCoordinator
 import com.example.kontenin.presentation.home.HomeViewModel
 import com.example.kontenin.presentation.jobform.JobFormViewModel
+import com.example.kontenin.presentation.catalog.CatalogViewModel
 import com.example.kontenin.contract.ReminderRecovery
 import com.example.kontenin.contract.ReminderScheduler
 import com.example.kontenin.reminder.ReminderTimeCalculator
@@ -93,5 +94,10 @@ class AppContainer(
             backupGateway = backupGateway,
             clock = clock
         )
+    }
+
+    // BE-14: CatalogViewModel factory
+    fun createCatalogViewModel(): CatalogViewModel {
+        return CatalogViewModel(catalogGateway = catalogGateway)
     }
 }
