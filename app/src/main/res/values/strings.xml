@@ -321,4 +321,10 @@
     <!-- Demo Data Notice (FE-19) -->
     <string name="demo_data_notice">Data simulasi • Perubahan hilang saat aplikasi dimulai ulang</string>
     <string name="action_discard">Buang</string>
+
+    <!-- Catalog Host & Fragments (BE-12) -->
+    <string name="catalog_list_title">Katalog Acara</string>
+    <string name="catalog_detail_title">Detail Acara</string>
+    <string name="catalog_id_label">ID Katalog: %s</string>
+    <string name="catalog_not_found">Acara tidak ditemukan (%s)</string>
 </resources>
