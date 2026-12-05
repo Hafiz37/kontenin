@@ -205,6 +205,50 @@ class JobFormViewModelTest {
         assertEquals(expectedAcaraList, viewModel.uiState.value.existingAcaraList)
     }
 
+    // ── Catalog Event Selection Tests (BE-13) ────────────────────────────────
+
+    @Test
+    fun `pilih acara dari katalog memperbarui acara dan mempertahankan field lain`() {
+        viewModel.onNamaPengantin1Change("Budi")
+        viewModel.onNamaPengantin2Change("Rina")
+        viewModel.onDurasiChange("6")
+        viewModel.onFeeChange("3000000")
+
+        viewModel.onCatalogEventSelected("Resepsi")
+
+        val state = viewModel.uiState.value
+        assertEquals("Resepsi", state.acara)
+        assertEquals("Budi", state.namaPengantin1)
+        assertEquals("Rina", state.namaPengantin2)
+        assertEquals("6", state.durasiText)
+        assertEquals("3000000", state.feeText)
+    }
+
+    @Test
+    fun `batal katalog dengan result null tidak mengubah isi draft`() {
+        viewModel.onNamaPengantin1Change("Budi")
+        viewModel.onAcaraChange("Akad")
+
+        viewModel.onCatalogEventSelected(null)
+
+        val state = viewModel.uiState.value
+        assertEquals("Budi", state.namaPengantin1)
+        assertEquals("Akad", state.acara)
+    }
+
+    @Test
+    fun `pilih acara dari katalog dengan nilai invalid ditolak`() {
+        viewModel.onAcaraChange("Semula")
+
+        // Kosong
+        viewModel.onCatalogEventSelected("")
+        assertEquals("Semula", viewModel.uiState.value.acara)
+
+        // Terlalu panjang (> 50 karakter)
+        viewModel.onCatalogEventSelected("A".repeat(51))
+        assertEquals("Semula", viewModel.uiState.value.acara)
+    }
+
     // ── Conflict Dialog Integration Tests (FE-12) ───────────────────────────
 
     private fun fillValidForm(

@@ -182,7 +182,25 @@ class JobFormViewModel(
         }
     }
 
-    // ── Autocomplete Acara Handlers (FE-10) ──────────────────────────────────
+    // ── Autocomplete & Catalog Acara Handlers (FE-10, BE-13) ─────────────────
+
+    fun onCatalogEventSelected(eventName: String?) {
+        if (eventName == null) return
+        val err = JobFormValidator.validateAcara(eventName)
+        if (err != null) return
+
+        saveToSavedState("acara", eventName)
+        updateState {
+            val suggestions = AutocompleteRules.getSuggestions(eventName, existingAcaraList)
+            val updatedErrors = errors - JobFormField.ACARA
+            copy(
+                acara = eventName,
+                acaraSuggestions = suggestions,
+                showAcaraSuggestions = false,
+                errors = updatedErrors
+            )
+        }
+    }
 
     fun onAcaraChange(value: String) {
         saveToSavedState("acara", value)

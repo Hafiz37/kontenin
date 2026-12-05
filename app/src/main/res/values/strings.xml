@@ -322,9 +322,11 @@
     <string name="demo_data_notice">Data simulasi • Perubahan hilang saat aplikasi dimulai ulang</string>
     <string name="action_discard">Buang</string>
 
-    <!-- Catalog Host & Fragments (BE-12) -->
+    <!-- Catalog Host & Fragments (BE-12, BE-13) -->
     <string name="catalog_list_title">Katalog Acara</string>
     <string name="catalog_detail_title">Detail Acara</string>
     <string name="catalog_id_label">ID Katalog: %s</string>
     <string name="catalog_not_found">Acara tidak ditemukan (%s)</string>
+    <string name="action_view_catalog">Lihat katalog acara</string>
+    <string name="action_use_event">Gunakan acara ini</string>
 </resources>

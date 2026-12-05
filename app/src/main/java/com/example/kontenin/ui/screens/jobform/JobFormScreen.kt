@@ -1,5 +1,7 @@
 package com.example.kontenin.ui.screens.jobform
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,16 +25,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import com.example.kontenin.R
+import com.example.kontenin.platform.CatalogResultContract
 import com.example.kontenin.presentation.jobform.FormMode
 import com.example.kontenin.presentation.jobform.JobFormField
 import com.example.kontenin.presentation.jobform.JobFormViewModel
@@ -94,6 +96,13 @@ fun JobFormScreen(
         )
     }
 
+
+    // Activity Result Launcher untuk memilih acara dari CatalogActivity (BE-13)
+    val catalogLauncher = rememberLauncherForActivityResult(
+        contract = CatalogResultContract()
+    ) { selectedEventName ->
+        viewModel.onCatalogEventSelected(selectedEventName)
+    }
 
     // Map focus requesters untuk tiap field form
     val focusRequesters = remember {
@@ -194,11 +203,12 @@ fun JobFormScreen(
 
                 Spacer(modifier = Modifier.height(spacing.space5))
 
-                // 3. Seksi Acara dan Sumber (Autocomplete FE-10)
+                // 3. Seksi Acara dan Sumber (Autocomplete FE-10, Katalog BE-13)
                 AcaraDanSumberSection(
                     uiState = uiState,
                     onAcaraChange = viewModel::onAcaraChange,
                     onSumberJobChange = viewModel::onSumberJobChange,
+                    onViewCatalogClick = { catalogLauncher.launch(Unit) },
                     onFieldBlur = viewModel::onFieldBlur,
                     focusRequesters = focusRequesters,
                     onAcaraFocus = viewModel::onAcaraFocus,

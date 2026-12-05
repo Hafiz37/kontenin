@@ -1,5 +1,7 @@
 package com.example.kontenin.ui.catalog
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -32,11 +34,14 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
 import com.example.kontenin.R
 import com.example.kontenin.contract.CatalogEvent
+import com.example.kontenin.platform.CatalogResultContract
+import com.example.kontenin.ui.components.KonteninPrimaryButton
 import com.example.kontenin.ui.theme.KonteninTheme
 
 /**
- * Fragment detail katalog acara (BE-12).
- * Hanya menerima argumen [ARG_CATALOG_ID] dan memasang ComposeView terikat lifecycle view.
+ * Fragment detail katalog acara (BE-12, BE-13).
+ * Menerima argumen [ARG_CATALOG_ID], memasang ComposeView terikat lifecycle view,
+ * dan menyediakan opsi "Gunakan acara ini" untuk mengembalikan pilihan ke pemanggil.
  */
 class CatalogDetailFragment : Fragment() {
 
@@ -59,6 +64,18 @@ class CatalogDetailFragment : Fragment() {
                         event = event,
                         onNavigateBack = {
                             parentFragmentManager.popBackStack()
+                        },
+                        onUseEventClick = { eventName ->
+                            val catalogHost = activity as? CatalogActivity
+                            if (catalogHost != null) {
+                                catalogHost.selectCatalogEvent(eventName)
+                            } else {
+                                val intent = Intent().apply {
+                                    putExtra(CatalogResultContract.EXTRA_SELECTED_EVENT_NAME, eventName)
+                                }
+                                requireActivity().setResult(Activity.RESULT_OK, intent)
+                                requireActivity().finish()
+                            }
                         },
                     )
                 }
@@ -85,6 +102,7 @@ internal fun CatalogDetailScreen(
     catalogId: String,
     event: CatalogEvent?,
     onNavigateBack: () -> Unit,
+    onUseEventClick: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = KonteninTheme.colorScheme
@@ -155,6 +173,14 @@ internal fun CatalogDetailScreen(
                             style = customType.body,
                             color = colors.onSurface,
                         )
+                        if (onUseEventClick != null) {
+                            Spacer(modifier = Modifier.height(spacing.space4))
+                            KonteninPrimaryButton(
+                                text = stringResource(R.string.action_use_event),
+                                onClick = { onUseEventClick(event.name) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             } else {

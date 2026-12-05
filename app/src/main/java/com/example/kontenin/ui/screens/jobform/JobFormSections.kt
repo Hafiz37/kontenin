@@ -277,6 +277,7 @@ fun AcaraDanSumberSection(
     onAcaraChange: (String) -> Unit,
     onSumberJobChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onViewCatalogClick: () -> Unit = {},
     onFieldBlur: (JobFormField) -> Unit = {},
     focusRequesters: Map<JobFormField, FocusRequester> = emptyMap(),
     onAcaraFocus: () -> Unit = {},
@@ -330,6 +331,15 @@ fun AcaraDanSumberSection(
                     }
                 }
                 .onFocusLost { onFieldBlur(JobFormField.ACARA) }
+        )
+
+        Spacer(modifier = Modifier.height(spacing.space2))
+
+        // Aksi Lihat Katalog Acara (BE-13)
+        KonteninTonalButton(
+            text = stringResource(R.string.action_view_catalog),
+            onClick = onViewCatalogClick,
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(modifier = Modifier.height(spacing.space4))
