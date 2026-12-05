@@ -7,6 +7,7 @@ import com.example.kontenin.contract.ExternalActionGateway
 import com.example.kontenin.contract.OpenSystemSettingsResult
 import com.example.kontenin.contract.PermissionStatus
 import com.example.kontenin.contract.ReminderGateway
+import com.example.kontenin.contract.SystemSettingsTarget
 import com.example.kontenin.contract.TestReminderResult
 import com.example.kontenin.contract.PermissionPreview
 import com.example.kontenin.util.AppClock
@@ -63,9 +64,9 @@ class SettingsViewModel(
         }
     }
 
-    fun onOpenSettingsClick() {
+    fun onOpenSettingsClick(target: SystemSettingsTarget = SystemSettingsTarget.APP_DETAILS) {
         viewModelScope.launch(dispatcher) {
-            val result = externalActionGateway.openSystemSettings()
+            val result = externalActionGateway.openSystemSettings(target)
             when (result) {
                 is OpenSystemSettingsResult.Success -> {
                     // Refresh status setelah kembali dari settings

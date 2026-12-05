@@ -22,10 +22,16 @@ object DemoAppFactory {
         scenario: DemoScenario = DemoScenario.SUCCESS,
         database: com.example.kontenin.data.local.KonteninDatabase? = null,
         catalogGateway: CatalogGateway = HttpCatalogGateway.create(BuildConfig.CATALOG_BASE_URL),
-        alarmPort: com.example.kontenin.contract.ReminderAlarmPort = com.example.kontenin.reminder.UnavailableAlarmPort()
+        alarmPort: com.example.kontenin.contract.ReminderAlarmPort = com.example.kontenin.reminder.UnavailableAlarmPort(),
+        context: android.content.Context? = null
     ): AppContainer {
         val reminderGateway = DemoReminderGateway(clock, scenario)
         val timeCalculator = ReminderTimeCalculator(clock)
+        val externalActionGateway = if (context != null) {
+            com.example.kontenin.platform.AndroidExternalActionGateway(context.applicationContext)
+        } else {
+            DemoExternalActionGateway(scenario)
+        }
         val fakeScheduler = object : ReminderScheduler, ReminderRecovery {
             override suspend fun schedule(job: com.example.kontenin.model.Job): ReminderSyncResult {
                 return ReminderSyncResult(0, 0, false)
@@ -43,13 +49,13 @@ object DemoAppFactory {
             val backupGateway = RoomBackupGateway(database.jobDao())
             val scheduler = com.example.kontenin.reminder.ReminderSchedulerImpl(alarmPort, timeCalculator) { jobs }
             AppContainer(jobs, reminderGateway,
-                backupGateway, DemoExternalActionGateway(scenario), clock, database, catalogGateway,
+                backupGateway, externalActionGateway, clock, database, catalogGateway,
                 scheduler, scheduler, JobMutationCoordinator(jobs, scheduler), timeCalculator)
         } else {
             val jobs = DemoJobGateway(clock, scenario)
             val backupGateway = DemoBackupGateway(jobs, scenario, clock)
             AppContainer(jobs, reminderGateway,
-                backupGateway, DemoExternalActionGateway(scenario), clock, database, catalogGateway,
+                backupGateway, externalActionGateway, clock, database, catalogGateway,
                 fakeScheduler, fakeScheduler, JobMutationCoordinator(jobs, fakeScheduler), timeCalculator)
         }
     }

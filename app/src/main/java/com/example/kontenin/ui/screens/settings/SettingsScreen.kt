@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,8 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.kontenin.R
 import com.example.kontenin.contract.PermissionStatus
+import com.example.kontenin.contract.SystemSettingsTarget
 import com.example.kontenin.demo.DemoBackupFixtures
 import com.example.kontenin.presentation.settings.SettingsViewModel
 import com.example.kontenin.ui.components.KonteninOutlinedButton
@@ -54,6 +59,20 @@ fun SettingsScreen(
     val backupUiState by viewModel.backupUiState.collectAsState()
     val colors = KonteninTheme.colorScheme
     val spacing = KonteninTheme.spacing
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // ── Segarkan status izin saat kembali dari Settings OS ───────────────────
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.loadPermissions()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     // ── Snackbar User Message (Pengaturan Umum / Notifikasi) ───────────────
     LaunchedEffect(uiState.userMessage) {
@@ -87,7 +106,7 @@ fun SettingsScreen(
             onDismissRequest = { viewModel.onShowBatteryHelpDialog(false) },
             onOpenSettings = {
                 viewModel.onShowBatteryHelpDialog(false)
-                viewModel.onOpenSettingsClick()
+                viewModel.onOpenSettingsClick(SystemSettingsTarget.APP_DETAILS)
             }
         )
     }
@@ -153,11 +172,16 @@ fun SettingsScreen(
         ) {
             // ── Banner Peringatan Izin (HANYA di Pengaturan sesuai D-4) ──────
             if (uiState.hasPermissionIssue) {
+                val bannerTarget = if (!uiState.isNotificationGranted) {
+                    SystemSettingsTarget.NOTIFICATION
+                } else {
+                    SystemSettingsTarget.EXACT_ALARM
+                }
                 PermissionBanner(
                     title = stringResource(uiState.bannerTitleRes),
                     description = stringResource(uiState.bannerDescRes),
                     actionLabel = stringResource(R.string.action_open_settings),
-                    onActionClick = { viewModel.onOpenSettingsClick() },
+                    onActionClick = { viewModel.onOpenSettingsClick(bannerTarget) },
                     modifier = Modifier.padding(spacing.space4)
                 )
             }
@@ -168,13 +192,13 @@ fun SettingsScreen(
             PermissionStatusItem(
                 label = stringResource(R.string.settings_item_notification),
                 isGranted = uiState.isNotificationGranted,
-                onOpenSettings = { viewModel.onOpenSettingsClick() }
+                onOpenSettings = { viewModel.onOpenSettingsClick(SystemSettingsTarget.NOTIFICATION) }
             )
 
             PermissionStatusItem(
                 label = stringResource(R.string.settings_item_exact_alarm),
                 isGranted = uiState.isExactAlarmGranted,
-                onOpenSettings = { viewModel.onOpenSettingsClick() }
+                onOpenSettings = { viewModel.onOpenSettingsClick(SystemSettingsTarget.EXACT_ALARM) }
             )
 
             HorizontalDivider()

@@ -11,7 +11,13 @@ class KonteninApplication : Application() {
         androidx.room.Room.databaseBuilder(applicationContext,
             com.example.kontenin.data.local.KonteninDatabase::class.java, "kontenin.db").build()
     }
-    val container: AppContainer by lazy { DemoAppFactory.create(clock = SystemClock(), database = database) }
+    val container: AppContainer by lazy {
+        DemoAppFactory.create(
+            clock = SystemClock(),
+            database = database,
+            context = applicationContext
+        )
+    }
 }
 
 /** MainActivity, future catalog Activity and receivers use this same graph. */

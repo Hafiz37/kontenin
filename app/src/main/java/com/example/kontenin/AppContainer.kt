@@ -36,6 +36,14 @@ class AppContainer(
         com.example.kontenin.backup.BackupEngine(it.jobDao(), reminderScheduler, reminderRecovery, clock)
     }
 
+    fun attachExternalActionHost(host: com.example.kontenin.platform.ExternalActionHost) {
+        (externalActionGateway as? com.example.kontenin.platform.AndroidExternalActionGateway)?.attachHost(host)
+    }
+
+    fun detachExternalActionHost(host: com.example.kontenin.platform.ExternalActionHost) {
+        (externalActionGateway as? com.example.kontenin.platform.AndroidExternalActionGateway)?.detachHost(host)
+    }
+
     // ViewModel Factories (FE-07+)
     
     fun createHomeViewModel(): HomeViewModel {
