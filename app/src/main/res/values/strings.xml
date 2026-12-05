@@ -338,6 +338,5 @@
     <string name="catalog_error_http">Gagal memuat katalog (kode %d).</string>
     <string name="catalog_error_invalid">Data katalog tidak valid.</string>
     <string name="catalog_error_unknown">Terjadi kesalahan memuat katalog.</string>
-    <string name="action_retry">Coba lagi</string>
     <string name="catalog_offline_manual_fallback">Katalog tidak tersedia offline. Anda tetap bisa mengisi acara manual.</string>
 </resources>

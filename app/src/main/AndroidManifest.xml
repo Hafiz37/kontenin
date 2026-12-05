@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:usesCleartextTraffic="false"
@@ -32,6 +34,15 @@
             android:exported="false"
             android:label="@string/catalog_list_title"
             android:theme="@style/Theme.Kontenin" />
+
+        <receiver
+            android:name=".reminder.TestReminderReceiver"
+            android:exported="false"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="com.example.kontenin.TEST_REMINDER" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

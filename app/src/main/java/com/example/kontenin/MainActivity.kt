@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.example.kontenin.data.settings.SettingsStore
 import com.example.kontenin.platform.ExternalActionHost
+import com.example.kontenin.platform.PermissionCoordinator
 import com.example.kontenin.ui.KonteninApp
 import com.example.kontenin.ui.theme.KonteninTheme
 
@@ -14,6 +16,14 @@ class MainActivity : ComponentActivity() {
 
     internal val appContainer: AppContainer
         get() = (application as KonteninApplication).container
+
+    private val settingsStore by lazy {
+        SettingsStore(applicationContext)
+    }
+
+    private val permissionCoordinator by lazy {
+        PermissionCoordinator(this, settingsStore)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,17 +41,12 @@ class MainActivity : ComponentActivity() {
             }
         })
 
-        val permissionHost = when (val reminder = appContainer.reminderGateway) {
-            is com.example.kontenin.demo.DemoReminderGateway ->
-                com.example.kontenin.demo.DemoPermissionRequestHost(reminder)
-            else -> com.example.kontenin.contract.CancelledPermissionRequestHost
-        }
         enableEdgeToEdge()
         setContent {
             KonteninTheme {
                 KonteninApp(
                     appContainer,
-                    permissionHost
+                    permissionCoordinator
                 )
             }
         }
