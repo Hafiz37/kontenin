@@ -9,7 +9,7 @@
 - **Target Pengguna**: Freelancer Wedding Content Creator (WCC) individu
 - **Platform**: Android Native (`minSdk 26`, `targetSdk 34`)
 - **Zona Waktu & Format**: Asia/Jakarta (WIB) & Rupiah (Rp)
-- **Status Pengembangan**: Selesai Tahap Frontend (FE-01 s/d FE-20) / Menunggu Integrasi Backend
+- **Status Pengembangan**: Selesai Seluruh Tahap (FE-01 s/d FE-20 & BE-01 s/d BE-20) / Siap Pengujian Lanjutan
 
 ---
 
@@ -25,14 +25,15 @@ Seorang Wedding Content Creator freelance kerap menerima pekerjaan dari berbagai
 ---
 
 ## 💡 Solusi yang Ditawarkan
-Aplikasi **Kontenin** menghadirkan solusi terintegrasi, praktis, dan *offline-first* dengan prinsip **sederhana dan tidak ribet**:
+Aplikasi **Kontenin** menghadirkan solusi terintegrasi, praktis, dan *offline-first* dengan prinsip **sederhana dan tidak ribet**. Aplikasi dirancang dengan arsitektur *offline-plus-katalog*: seluruh data operasional (job, pembayaran, rekap, alarm, dan backup) disimpan secara lokal pada perangkat tanpa memerlukan koneksi internet, sementara katalog acara dapat diunduh dari server HTTP bila tersedia.
 
 - **Pusat Pengelolaan Job Terpadu**: Satu tempat untuk mencatat semua detail pekerjaan lengkap dengan autocomplete isian, navigasi Maps satu sentuhan, dan fitur duplikasi data pengantin untuk acara bertahap (misal: Akad lalu Resepsi).
+- **Katalog Acara HTTP**: Mengintegrasikan katalog acara dari server HTTP lokal dengan penanganan offline otomatis dan pengisian form instan.
 - **Deteksi Bentrok Jadwal Otomatis**: Memeriksa potensi irisan waktu antar-job secara *real-time* sebelum data disimpan dan memberikan dialog konfirmasi non-blocking.
-- **Pengingat Berlapis (Simulasi / Alarm Terjadwal)**: Menjadwalkan pengingat otomatis di titik kritis (H-7, H-3, H-1 pukul 08:00, serta 3 jam sebelum acara dimulai) tanpa perlu konfigurasi manual satu per satu.
+- **Pengingat Berlapis (AlarmManager & Notifikasi)**: Menjadwalkan pengingat otomatis di titik kritis (H-7, H-3, H-1 pukul 08:00, serta 3 jam sebelum acara dimulai) dengan recovery otomatis saat boot/update.
 - **Pencatatan Pembayaran & Tagihan Piutang**: Memonitor status pembayaran (Belum Bayar, Kurang, Lunas) dengan validasi nominal, serta menyediakan daftar piutang khusus untuk job yang telah selesai dikerjakan namun belum lunas.
 - **Rekapitulasi Finansial & Analisis Sumber**: Ringkasan performa finansial per periode (Hari Ini, Minggu Ini, Bulan Ini) dan perincian kontribusi fee per sumber job/vendor.
-- **Cadangan Data Mandiri (Backup & Restore)**: Fitur ekspor dan impor seluruh basis data ke dalam satu berkas format JSON untuk keamanan jangka panjang tanpa membutuhkan server eksternal.
+- **Cadangan Data Mandiri (SAF Backup & Restore)**: Fitur ekspor dan impor seluruh basis data ke dalam satu berkas format JSON melalui Storage Access Framework (SAF) untuk keamanan jangka panjang.
 
 ---
 
@@ -65,7 +66,7 @@ Aplikasi ini menggunakan ekosistem pengembangan Android native termutakhir:
 | **Testing Framework** | **JUnit 4, Compose UI Test, Mockk** | Unit test untuk logika bisnis/validator dan instrumented UI test untuk acceptance alur. |
 | **Platform Target** | **Android SDK 26 - 34** | Mendukung Android 8.0 (Oreo) hingga Android 14 tanpa dependensi pihak ketiga yang tidak perlu. |
 
-*(Catatan: Pada tahap handoff backend berikutnya, lapisan data in-memory demo akan digantikan dengan **Room Database**, **Android AlarmManager**, serta **Storage Access Framework (SAF)**).*
+*(Catatan: Aplikasi menggunakan **Room Database** untuk penyimpanan lokal, **Android AlarmManager** untuk pengingat tepat waktu, **Storage Access Framework (SAF)** untuk ekspor/impor JSON, serta **Retrofit/OkHttp** untuk katalog acara HTTP).*
 
 ---
 

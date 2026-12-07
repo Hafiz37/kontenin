@@ -346,6 +346,140 @@ failure BE-07 diperbaiki agar impor tidak diam-diam mengabaikan kegagalan terseb
 fiktif atau mengganti data Room dengan fixture UI. Dialog demo tetap berlabel
 simulasi; integrasi ContentResolver, picker dan dialog produksi tetap BE-18.
 
+## Klien katalog Android BE-06
+
+`CatalogGateway.loadEvents(): Flow<CatalogState<List<CatalogEvent>>>` dan
+`loadEvent(id): Flow<CatalogState<CatalogEvent>>` adalah cold flow satu request per
+collection. Urutan: `Loading` → `Success(data)`, `Empty`, atau `Error(failure)`.
+`Empty` hanya untuk HTTP sukses dengan `data: []`; 404 detail tetap `Http(404)`.
+Tidak ada penyimpanan katalog ke Room, fixture pengganti kegagalan, atau retry otomatis.
+Collection baru adalah retry eksplisit. `CatalogEvent` berisi id, name, description;
+DTO mengikuti envelope BE-05, field wajib tanpa default. Unknown fields ditoleransi,
+field hilang/null, JSON rusak, nama/deskripsi tidak valid, ID duplikat dan ID detail
+yang berbeda dari permintaan menjadi `InvalidResponse`. Tidak ada hasil parsial.
+
+`CatalogFailure`: `Timeout`, `Network`, `Http(statusCode)`, `InvalidResponse`.
+Body error server tidak ditampilkan sebagai pesan UI; integrasi UI berikutnya memetakan
+tipe ini ke strings.xml. HTTP non-2xx mempertahankan status walaupun body bukan JSON.
+204/body sukses kosong adalah respons tidak valid, bukan katalog kosong.
+
+`HttpCatalogGateway` menggunakan suspend Retrofit + OkHttp + kotlinx.serialization.
+I/O/konversi berjalan pada dispatcher IO. Connect timeout 5 detik, read/write 10 detik,
+whole-call timeout 15 detik. Retry koneksi dan redirect otomatis dimatikan, sehingga
+redirect tidak menurunkan HTTPS ke HTTP. Tidak ada callback atau scope global.
+Pembatalan coroutine diteruskan ke Retrofit/OkHttp dan tidak diubah menjadi error;
+hasil diperiksa terhadap cancellation sebelum dipancarkan. Pemilik UI harus collect
+dalam lifecycle view dan membatalkan collection lama (cancelAndJoin/flatMapLatest)
+ketika mengganti ID atau melakukan retry. Gateway tidak menyimpan state bersama
+antar-request yang dapat ditimpa respons usang. Integrasi Fragment/UI bukan BE-06.
+
+`AppContainer.catalogGateway` adalah dependency interface bersama per proses.
+Factory graph yang saat ini bernama `DemoAppFactory` memasang `HttpCatalogGateway`
+nyata secara default dan menerima injeksi untuk test; pembuatan graph tidak melakukan
+request. JobGateway/CRUD Room tidak memanggil katalog, termasuk setelah HTTP gagal.
+
+Konfigurasi build (URL harus berakhiran `/`, tanpa query, fragment, atau credentials):
+
+- Debug: `BuildConfig.CATALOG_BASE_URL`, default `http://10.0.2.2:3000/`.
+  Override perangkat fisik: `./gradlew :app:assembleDebug
+  -PcatalogDebugBaseUrl=http://192.168.1.20:3000/` (ganti IP dengan host LAN aktual).
+- Release: `-PcatalogReleaseBaseUrl=https://host-katalog-aktual/`; build menolak HTTP.
+  Belum ada deployment produksi di repository, sehingga default adalah placeholder
+  `https://catalog.kontenin.invalid/` yang sengaja tidak dapat di-resolve. Ganti sebelum
+  distribusi release; ini bukan klaim endpoint produksi sudah tersedia.
+- INTERNET ada di manifest utama. `usesCleartextTraffic=false` untuk main/release;
+  hanya overlay `src/debug/AndroidManifest.xml` mengizinkan HTTP untuk demo lokal.
+  Tidak ada trust-all TLS atau pengecualian sertifikat.
+
+Acuan konfigurasi transport:
+[Android Network Security Configuration](https://developer.android.com/privacy-and-security/security-config).
+Hasil pengujian aktual BE-06 dicatat terpisah di `docs/be-06-test-report.md`.
+
+## BE-08 — Format dan validasi cadangan
+
+`backup/BackupDocument` dan `BackupJob` adalah DTO kotlinx.serialization terpisah
+dari Entity Room. Envelope wajib `app="kontenin"`, `schemaVersion=1`,
+`exportedAt` epoch millis, `jobs` seluruh 15 field Job sesuai brief §7.3.
+Semua field wajib hadir dan non-null, termasuk string opsional yang boleh kosong.
+Tidak ada default, coercion angka dari string, field turunan, atau normalisasi isi
+saat round-trip. Field asing ditolak. ID positif Long unik dipertahankan tanpa
+konversi Double; versi 0/negatif/lebih baru ditolak sebagai UNSUPPORTED_SCHEMA.
+Versi lama kelak memerlukan converter eksplisit, bukan fallback ke DTO v1.
+
+`BackupSerializer.encode/decode` adalah operasi murni; `read/write` suspend
+berjalan pada dispatcher IO. Stream tetap dimiliki dan ditutup pemanggil. Read
+membaca maksimal batas + 1 byte, memeriksa UTF-8 ketat, tipe JSON, lalu seluruh
+aturan bisnis melalui `BackupValidator.validate`. Write memvalidasi sebelum
+menulis satu byte. Exception I/O dan cancellation diteruskan; kesalahan data
+menghasilkan `BackupValidationException(reason: BackupFailure, message)`.
+Adapter UI kelak memetakan reason ke strings.xml, bukan menampilkan payload mentah.
+
+**[ASUMSI RENCANA]** batas baca 10 MiB (10.485.760 byte) dan 1000 job, inklusif.
+Batas read dapat diperkecil tetapi tidak melebihi 10 MiB. Keduanya memakai
+TOO_LARGE dengan pesan khusus menyebut batas byte/10 MiB atau 1000 job.
+Dokumen kosong (`jobs=[]`) sah. Semua job diperiksa sebelum hasil dikembalikan;
+satu job invalid menolak seluruh dokumen. Tidak ada akses database atau alarm.
+
+Aturan teks memakai validator bersama (nama/acara/sumber setelah trim 1–50,
+alamat <=300, catatan <=1000, shareloc kosong atau http(s)); nilai asli disimpan.
+Jam 0–1439, durasi 30–1440 kelipatan 30, fee Long nonnegatif, dibayar 0..fee.
+Tanggal harus berupa epoch day yang dapat direpresentasikan LocalDate serta
+waktu akhir acara epoch millis untuk kontrak alarm. Timestamp wajib integer Long
+epoch millis yang dapat dikonversi Instant dan tanggal lokal Asia/Jakarta;
+nilai negatif (sebelum epoch) tidak otomatis invalid. Tidak menambahkan aturan
+urutan createdAt/updatedAt yang belum ditetapkan kontrak.
+
+BE-08 belum memasang engine/token, transaksi replace-all, atau SAF; itu tahap
+berikutnya. Pengujian format berada di `backup/BackupValidationTest.kt`.
+
+## BE-09 — Mesin backup atomik (5 Desember 2026)
+
+`backup.BackupEngine` mengimplementasikan `contract.BackupEngine`. AppContainer
+menyediakan `backupEngine` bila database tersedia. Ekspor mengambil satu SELECT
+snapshot Room di bawah `JobDao.mutationGate`, menyalin seluruh field ke DTO,
+menulis serta flush OutputStream pada dispatcher IO. Pemanggil tetap menutup
+kedua stream. `Written` hanya berarti stream berhasil ditulis, bukan file provider
+berhasil ditutup/disimpan. Error read/write dipetakan ke hasil bertipe; cancellation
+sebelum commit diteruskan. Tidak ada picker atau akses URI dalam mesin.
+
+`validateSnapshot` hanya membaca/validasi, lalu menyimpan salinan immutable dalam
+`ValidatedBackupStore`. Token acak bersifat process-local, sekali pakai, dan tidak
+membuka sumber lagi saat commit. `discard` membatalkan konfirmasi tanpa perubahan
+data/alarm. Token hilang, dibuang, atau sudah dipakai menghasilkan INVALID_TOKEN;
+pemanggil wajib membaca, memvalidasi, dan meminta konfirmasi ulang. Token dikonsumsi
+juga pada kegagalan commit. Jangan mempersist token sebagai pengganti snapshot.
+
+`commit(token)` adalah batas konfirmasi eksplisit pemanggil. Lock yang sama dipakai
+save/update/delete/payment `RoomJobGateway`, sepanjang pembatalan alarm lama,
+replace-all `@Transaction`, dan recovery. Pemanggil aplikasi tidak boleh menulis
+langsung ke DAO atau membuat gateway dengan DAO/database instance lain untuk data
+yang sama. SELECT snapshot konsisten; observasi dapat melihat data baru setelah
+commit, sementara mutasi gateway masih menunggu recovery selesai.
+
+Jika pembatalan alarm atau transaksi gagal: data tidak diganti/Room rollback,
+recovery membaca database lama, hasil Error(COMMIT). `Error.remindersNeedRecovery`
+menunjukkan recovery kompensasi juga gagal. Jika transaksi sukses: hasil Success
+meskipun recovery gagal, dengan `remindersNeedRecovery=true`. Exception scheduler
+juga menjadi warning. `retryReminderRecovery()` memakai gate dan database terkini,
+tidak mengimpor ulang atau meminta token. Setelah perubahan alarm dimulai, coroutine
+menyelesaikan commit/kompensasi dalam NonCancellable agar host yang dibatalkan tidak
+meninggalkan operasi separuh jalan; process death tetap perlu recovery lifecycle B.
+
+ID dan timestamp dipertahankan. Insert eksplisit menaikkan sequence AUTOINCREMENT
+SQLite; tidak mereset sequence saat replace-all. Test menggunakan ID 9.000.000.000
+lalu insert generated ID berikutnya. Bila sequence mencapai Long.MAX_VALUE (tetap sah
+menurut BE-08), insert transaksional memilih celah ID positif yang kosong. ID existing
+tetap utuh, termasuk setelah replace-all berikutnya; tidak terjadi overflow/collision.
+
+Graph Room menggunakan scheduler/recovery BE-07 dengan ReminderAlarmPort terinjeksi.
+Default sementara `UnavailableAlarmPort` melaporkan kegagalan schedule, sehingga
+impor job masa depan menghasilkan warning sampai port perangkat dipasang B.
+Tidak mengklaim notifikasi perangkat telah terpasang. Propagasi cancel/stale-cancel
+failure BE-07 diperbaiki agar impor tidak diam-diam mengabaikan kegagalan tersebut.
+`RoomBackupGateway` sementara menolak operasi URI: tidak lagi melaporkan sukses
+fiktif atau mengganti data Room dengan fixture UI. Dialog demo tetap berlabel
+simulasi; integrasi ContentResolver, picker dan dialog produksi tetap BE-18.
+
 ## BE-10 — Baseline dan titik serah terima
 
 Kontrak BE-01–BE-09 tetap berlaku. Setup graph/server, batas adapter sementara dan
@@ -361,3 +495,53 @@ migration. Tidak ada perubahan skema atau signature HTTP/backup pada BE-10.
 `CatalogServerIntegrationTest` menjalankan Express produksi dan HttpCatalogGateway
 pada JVM tanpa Fragment. Test mock HTTP tetap menguji timeout/error/cancellation;
 keduanya tidak menggantikan verifikasi akses jaringan pada perangkat Android.
+
+## BE-11 s.d. BE-20 — Kontrak Final
+
+### BE-11: RoomBackupGateway (SAF Delegate)
+`RoomBackupGateway` mengoperasikan `AndroidBackupGateway` dengan real `BackupEngine`.
+Mempertahankan gate mutasi `JobMutationCoordinator` selama proses impor/ekspor.
+
+### BE-12/13: Catalog HTTP & Offline
+`HttpCatalogGateway` menggunakan Retrofit + OkHttp + kotlinx.serialization.
+Connect timeout 5s, read/write timeout 10s.
+Graceful fallback saat offline: UI menampilkan pesan error ramah tanpa menghentikan fungsionalitas lain.
+
+### BE-14: Catalog UI Integration
+Fragment katalog terpisah untuk daftar dan detail.
+Pilihan acara mengisi form job secara otomatis.
+
+### BE-15: AlarmManagerAdapter (Platform)
+`AlarmManagerAdapter` menangani pendaftaran alarm `RTC_WAKEUP`.
+`exactAllowReason` memeriksa izin `SCHEDULE_EXACT_ALARM` (Android 12+).
+Fallback ke inexact scheduling (`setAndAllowWhileIdle`) saat izin ditolak.
+
+### BE-16: Receivers & Notifications
+`ReminderReceiver` menerima broadcast `REMINDER_ALARM`.
+Validasi ganda sebelum notifikasi: job masih ada di Room AND trigger time masih relevan.
+Channel `pengingat_job` dengan `IMPORTANCE_HIGH`.
+`PendingIntent` eksplisit membuka `MainActivity` membawa `job_id`.
+`MainActivity` menangani cold start (`onCreate`) dan `onNewIntent` tanpa duplikasi navigasi.
+
+### BE-17: Schedule Recovery
+`RescheduleReceiver` mendaftar untuk `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`.
+`KonteninApplication` memicu recovery saat app masuk foreground via `ProcessLifecycleOwner`.
+`JobMutationCoordinator` menyatukan mutasi Room dan kalkulasi ulang alarm secara atomik.
+Recovery idempoten: membandingkan database dengan registered keys, tidak membuat job baru.
+
+### BE-18: SAF Backup & Restore
+`BackupDocumentCoordinator` menggunakan `ActivityResultContracts.CreateDocument` dan `OpenDocument`.
+`AndroidBackupGateway` membaca/menulis via `ContentResolver` dengan UTF-8 encoding.
+Streams selalu ditutup dengan `use {}`.
+Permintaan `MANAGE_EXTERNAL_STORAGE` tidak digunakan.
+Token sekali pakai (`ImportSnapshotToken`) dikonsumsi saat commit; hilang setelah process death.
+
+### BE-19: Device Verification
+Verifikasi berjalan pada POCO X3 GT (Android 13, API 33).
+14 test instrumentasi lulus.
+Verifikasi adapter produksi (tanpa demo gateways).
+
+### BE-20: Documentation & Handoff
+Rekonsiliasi README dengan cakupan *offline-plus-katalog*.
+Dokumentasi serah terima dua orang (A/B) lengkap dengan ERD, diagram alur, API list, dan demo guide.
+
