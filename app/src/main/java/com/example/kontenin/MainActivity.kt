@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -18,7 +17,7 @@ import com.example.kontenin.ui.KonteninApp
 import com.example.kontenin.ui.theme.KonteninTheme
 import kotlinx.coroutines.launch
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
 
     internal val appContainer: AppContainer
         get() = (application as KonteninApplication).container
@@ -27,23 +26,21 @@ class MainActivity : AppCompatActivity() {
         SettingsStore(applicationContext)
     }
 
-    private val permissionCoordinator by lazy {
-        PermissionCoordinator(this, settingsStore)
-    }
+    private lateinit var permissionCoordinator: PermissionCoordinator
 
     private val notificationRouteHandler by lazy {
         NotificationRouteHandler(appContainer.jobGateway)
     }
 
-    internal val backupDocumentCoordinator by lazy {
-        BackupDocumentCoordinator(this)
-    }
+    private lateinit var backupDocumentCoordinator: BackupDocumentCoordinator
 
     private var pendingJobId: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        permissionCoordinator = PermissionCoordinator(this, settingsStore)
+        backupDocumentCoordinator = BackupDocumentCoordinator(this)
         backupDocumentCoordinator.registerForActivityResult()
 
         val externalActionHost = ExternalActionHost { intent ->

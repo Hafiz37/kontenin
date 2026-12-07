@@ -1,14 +1,13 @@
 package com.example.kontenin.platform
 
-import android.app.Activity
 import android.content.Intent
+import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import com.example.kontenin.contract.DocumentUri
 
 class BackupDocumentCoordinator(
-    private val activity: AppCompatActivity
+    private val activity: ComponentActivity
 ) {
     private var createDocumentLauncher: ActivityResultLauncher<String>? = null
     private var openDocumentLauncher: ActivityResultLauncher<Array<String>>? = null

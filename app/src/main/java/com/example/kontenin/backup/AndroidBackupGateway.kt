@@ -8,7 +8,7 @@ import java.io.FileNotFoundException
 
 class AndroidBackupGateway(
     private val context: Context,
-    private val backupEngine: BackupEngine
+    private val backupEngine: com.example.kontenin.contract.BackupEngine
 ) : BackupGateway {
 
     override suspend fun exportToJson(destination: DocumentUri): ExportResult = withContext(Dispatchers.IO) {

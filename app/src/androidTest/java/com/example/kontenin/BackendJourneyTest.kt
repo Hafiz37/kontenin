@@ -213,7 +213,7 @@ class BackendJourneyTest {
                 context.packageManager.getPackageInfo(
                     context.packageName,
                     android.content.pm.PackageManager.GET_PERMISSIONS
-                ).requestedPermissions.contains(android.Manifest.permission.POST_NOTIFICATIONS)
+                ).requestedPermissions?.contains(android.Manifest.permission.POST_NOTIFICATIONS) ?: false
             )
         }
         
@@ -224,7 +224,7 @@ class BackendJourneyTest {
                 context.packageManager.getPackageInfo(
                     context.packageName,
                     android.content.pm.PackageManager.GET_PERMISSIONS
-                ).requestedPermissions.contains(android.Manifest.permission.SCHEDULE_EXACT_ALARM)
+                ).requestedPermissions?.contains(android.Manifest.permission.SCHEDULE_EXACT_ALARM) ?: false
             )
         }
     }
