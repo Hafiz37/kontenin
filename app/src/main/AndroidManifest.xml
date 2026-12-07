@@ -43,6 +43,15 @@
                 <action android:name="com.example.kontenin.TEST_REMINDER" />
             </intent-filter>
         </receiver>
+        
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="com.example.kontenin.REMINDER_ALARM" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

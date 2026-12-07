@@ -93,4 +93,35 @@ class ReminderTimeCalculator(
 
         return skipped
     }
+
+    fun calculateNextAlarm(kind: ReminderKind, eventDateEpochDay: Long, jamMulaiMenit: Int): Long? {
+        val eventDate = LocalDate.ofEpochDay(eventDateEpochDay)
+        val eventTimeMillis = eventDate
+            .atTime(jamMulaiMenit / 60, jamMulaiMenit % 60)
+            .atZone(zoneId)
+            .toInstant()
+            .toEpochMilli()
+
+        val triggerTime = when (kind) {
+            ReminderKind.H7 -> eventDate.minusDays(7)
+                .atTime(8, 0)
+                .atZone(zoneId)
+                .toInstant()
+                .toEpochMilli()
+            ReminderKind.H3 -> eventDate.minusDays(3)
+                .atTime(8, 0)
+                .atZone(zoneId)
+                .toInstant()
+                .toEpochMilli()
+            ReminderKind.H1 -> eventDate.minusDays(1)
+                .atTime(8, 0)
+                .atZone(zoneId)
+                .toInstant()
+                .toEpochMilli()
+            ReminderKind.THREE_HOURS -> eventTimeMillis - (3 * 3600 * 1000L)
+        }
+
+        val now = clock.nowEpochMillis()
+        return if (triggerTime > now) triggerTime else null
+    }
 }

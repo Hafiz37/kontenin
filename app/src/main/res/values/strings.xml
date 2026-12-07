@@ -242,6 +242,9 @@
 
     <!-- Job Detail, Maps, and Delete (FE-13) -->
     <string name="err_job_not_found">Job tidak ditemukan</string>
+    <string name="notification_channel_name">Pengingat Job</string>
+    <string name="notification_channel_desc">Notifikasi pengingat jadwal job mendatang</string>
+    <string name="notification_reminder_title">Pengingat: %s</string>
     <string name="err_no_maps_app">Tidak ada aplikasi untuk membuka link ini</string>
     <string name="err_invalid_maps_link">Link Maps tidak valid</string>
     <string name="err_maps_access_denied">Tidak dapat membuka link Maps karena pembatasan akses</string>

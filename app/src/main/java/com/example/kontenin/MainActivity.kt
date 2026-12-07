@@ -1,16 +1,20 @@
 package com.example.kontenin
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.example.kontenin.data.settings.SettingsStore
 import com.example.kontenin.platform.ExternalActionHost
+import com.example.kontenin.platform.NotificationRouteHandler
 import com.example.kontenin.platform.PermissionCoordinator
 import com.example.kontenin.ui.KonteninApp
 import com.example.kontenin.ui.theme.KonteninTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -24,6 +28,12 @@ class MainActivity : ComponentActivity() {
     private val permissionCoordinator by lazy {
         PermissionCoordinator(this, settingsStore)
     }
+
+    private val notificationRouteHandler by lazy {
+        NotificationRouteHandler(appContainer.jobGateway)
+    }
+
+    private var pendingJobId: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,13 +51,33 @@ class MainActivity : ComponentActivity() {
             }
         })
 
+        handleNotificationIntent(intent)
+
         enableEdgeToEdge()
         setContent {
             KonteninTheme {
                 KonteninApp(
                     appContainer,
-                    permissionCoordinator
+                    permissionCoordinator,
+                    initialJobId = pendingJobId
                 )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        if (intent == null) return
+        
+        lifecycleScope.launch {
+            val jobId = notificationRouteHandler.extractJobId(intent)
+            if (jobId != null) {
+                pendingJobId = jobId
             }
         }
     }

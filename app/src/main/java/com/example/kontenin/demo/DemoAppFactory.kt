@@ -42,7 +42,7 @@ object DemoAppFactory {
 
             val alarmPort = AlarmManagerAdapter(
                 context = context!!.applicationContext,
-                receiverAction = "com.example.kontenin.TEST_REMINDER",
+                receiverAction = "com.example.kontenin.REMINDER_ALARM",
                 dispatcher = Dispatchers.IO,
                 exactAlarmPermissionChecker = {
                     val am = context.applicationContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
