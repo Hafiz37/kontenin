@@ -38,7 +38,6 @@ object DemoAppFactory {
 
         return if (database != null) {
             val jobs = RoomJobGateway(database.jobDao(), clock)
-            val backupGateway = RoomBackupGateway(database.jobDao())
 
             val alarmPort = AlarmManagerAdapter(
                 context = context!!.applicationContext,
@@ -55,8 +54,10 @@ object DemoAppFactory {
             )
 
             val scheduler = com.example.kontenin.reminder.ReminderSchedulerImpl(alarmPort, timeCalculator) { jobs }
-
             val coordinator = JobMutationCoordinator(jobs, scheduler)
+            
+            val backupGateway = RoomBackupGateway(context.applicationContext, database, scheduler, coordinator, clock)
+
             val reminderGateway = AndroidReminderGateway(
                 context = context.applicationContext,
                 alarmPort = alarmPort,

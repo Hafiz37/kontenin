@@ -30,6 +30,7 @@ import androidx.compose.material3.SnackbarDuration
 fun KonteninApp(
     appContainer: AppContainer,
     permissionHost: com.example.kontenin.contract.PermissionRequestHost = com.example.kontenin.contract.CancelledPermissionRequestHost,
+    backupDocumentCoordinator: com.example.kontenin.platform.BackupDocumentCoordinator? = null,
     initialJobId: Long? = null
 ) {
     val navController       = rememberNavController()
@@ -86,6 +87,7 @@ fun KonteninApp(
         KonteninNavHost(
             appContainer      = appContainer,
             permissionHost = permissionHost,
+            backupDocumentCoordinator = backupDocumentCoordinator,
             navController     = navController,
             snackbarHostState = snackbarHostState,
             modifier          = Modifier.padding(innerPadding),

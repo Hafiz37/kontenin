@@ -40,6 +40,7 @@ fun KonteninNavHost(
     modifier: Modifier = Modifier,
     appContainer: AppContainer,
     permissionHost: com.example.kontenin.contract.PermissionRequestHost = com.example.kontenin.contract.CancelledPermissionRequestHost,
+    backupDocumentCoordinator: com.example.kontenin.platform.BackupDocumentCoordinator? = null,
 ) {
     val jobNotFoundMsg = stringResource(com.example.kontenin.R.string.err_job_not_found)
     val remindersSkippedMsg = stringResource(com.example.kontenin.R.string.snackbar_reminders_skipped)
@@ -117,6 +118,13 @@ fun KonteninNavHost(
                 }
             )
             val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+            
+            androidx.compose.runtime.LaunchedEffect(viewModel, backupDocumentCoordinator) {
+                backupDocumentCoordinator?.let {
+                    viewModel.backupController.attachDocumentCoordinator(it)
+                }
+            }
+            
             SettingsScreen(
                 viewModel = viewModel,
                 snackbarHostState = snackbarHostState,

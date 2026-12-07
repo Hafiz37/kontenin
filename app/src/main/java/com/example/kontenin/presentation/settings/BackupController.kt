@@ -47,13 +47,36 @@ class BackupController(
 
     // ── Ekspor Data ─────────────────────────────────────────────────────────
 
+    private var documentCoordinator: com.example.kontenin.platform.BackupDocumentCoordinator? = null
+
+    fun attachDocumentCoordinator(coordinator: com.example.kontenin.platform.BackupDocumentCoordinator) {
+        documentCoordinator = coordinator
+    }
+
     fun onExportClick() {
         if (_uiState.value.isBusy) return
-        _uiState.update {
-            it.copy(
-                showExportDialog = true,
-                suggestedFileName = computeSuggestedFileName()
-            )
+        
+        // BE-18: Launch SAF CreateDocument picker
+        documentCoordinator?.launchCreateDocument(computeSuggestedFileName()) { uri ->
+            if (uri != null) {
+                executeExport(destinationUri = uri)
+            } else {
+                _uiState.update {
+                    it.copy(
+                        snackbarEvent = BackupSnackbarEvent(
+                            message = "Ekspor dibatalkan"
+                        )
+                    )
+                }
+            }
+        } ?: run {
+            // Fallback for demo/testing without coordinator
+            _uiState.update {
+                it.copy(
+                    showExportDialog = true,
+                    suggestedFileName = computeSuggestedFileName()
+                )
+            }
         }
     }
 
@@ -86,11 +109,15 @@ class BackupController(
                 val destination = destinationUri ?: DocumentUri("content://demo.kontenin/$demoName")
                 when (val result = backupGateway.exportToJson(destination)) {
                     is ExportResult.Success -> {
+                        // BE-18: Display actual file location when available
+                        val displayMessage = if (destinationUri != null) {
+                            "Data berhasil diekspor: ${result.jobCount} job"
+                        } else {
+                            "Data berhasil diekspor (simulasi demo: ${result.uri.value}, ${result.jobCount} job)"
+                        }
                         _uiState.update {
                             it.copy(
-                                snackbarEvent = BackupSnackbarEvent(
-                                    message = "Data berhasil diekspor (simulasi demo: ${result.uri.value}, ${result.jobCount} job)"
-                                )
+                                snackbarEvent = BackupSnackbarEvent(message = displayMessage)
                             )
                         }
                     }
@@ -121,7 +148,24 @@ class BackupController(
 
     fun onImportClick() {
         if (_uiState.value.isBusy) return
-        _uiState.update { it.copy(showImportChooserDialog = true) }
+        
+        // BE-18: Launch SAF OpenDocument picker
+        documentCoordinator?.launchOpenDocument { uri ->
+            if (uri != null) {
+                onImportDocumentSelected(uri)
+            } else {
+                _uiState.update {
+                    it.copy(
+                        snackbarEvent = BackupSnackbarEvent(
+                            message = "Impor dibatalkan"
+                        )
+                    )
+                }
+            }
+        } ?: run {
+            // Fallback for demo/testing without coordinator
+            _uiState.update { it.copy(showImportChooserDialog = true) }
+        }
     }
 
     fun dismissImportChooserDialog() {

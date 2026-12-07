@@ -5,10 +5,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.example.kontenin.data.settings.SettingsStore
+import com.example.kontenin.platform.BackupDocumentCoordinator
 import com.example.kontenin.platform.ExternalActionHost
 import com.example.kontenin.platform.NotificationRouteHandler
 import com.example.kontenin.platform.PermissionCoordinator
@@ -16,7 +18,7 @@ import com.example.kontenin.ui.KonteninApp
 import com.example.kontenin.ui.theme.KonteninTheme
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     internal val appContainer: AppContainer
         get() = (application as KonteninApplication).container
@@ -33,10 +35,16 @@ class MainActivity : ComponentActivity() {
         NotificationRouteHandler(appContainer.jobGateway)
     }
 
+    internal val backupDocumentCoordinator by lazy {
+        BackupDocumentCoordinator(this)
+    }
+
     private var pendingJobId: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        backupDocumentCoordinator.registerForActivityResult()
 
         val externalActionHost = ExternalActionHost { intent ->
             startActivity(intent)
@@ -59,6 +67,7 @@ class MainActivity : ComponentActivity() {
                 KonteninApp(
                     appContainer,
                     permissionCoordinator,
+                    backupDocumentCoordinator,
                     initialJobId = pendingJobId
                 )
             }
@@ -80,5 +89,10 @@ class MainActivity : ComponentActivity() {
                 pendingJobId = jobId
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        backupDocumentCoordinator.unregister()
     }
 }
