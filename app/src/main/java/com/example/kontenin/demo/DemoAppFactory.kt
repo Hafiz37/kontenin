@@ -56,6 +56,7 @@ object DemoAppFactory {
 
             val scheduler = com.example.kontenin.reminder.ReminderSchedulerImpl(alarmPort, timeCalculator) { jobs }
 
+            val coordinator = JobMutationCoordinator(jobs, scheduler)
             val reminderGateway = AndroidReminderGateway(
                 context = context.applicationContext,
                 alarmPort = alarmPort,
@@ -64,7 +65,7 @@ object DemoAppFactory {
 
             AppContainer(jobs, reminderGateway,
                 backupGateway, externalActionGateway, clock, database, catalogGateway,
-                scheduler, scheduler, JobMutationCoordinator(jobs, scheduler), timeCalculator)
+                scheduler, coordinator, coordinator, timeCalculator)
         } else {
             val reminderGateway = DemoReminderGateway(clock, scenario)
             val jobs = DemoJobGateway(clock, scenario)

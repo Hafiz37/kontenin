@@ -17,7 +17,17 @@ import java.time.ZoneId
 class DemoReminderGateway(
     private val clock: AppClock = SystemClock(),
     var scenario: DemoScenario = DemoScenario.SUCCESS
-) : ReminderGateway, PermissionPreview {
+) : ReminderGateway, PermissionPreview, ReminderScheduler {
+
+    override suspend fun schedule(job: com.example.kontenin.model.Job): ReminderSyncResult {
+        val result = scheduleJobReminders(job)
+        return ReminderSyncResult(result.scheduledCount, result.skippedCount, result.needsRecovery)
+    }
+
+    override suspend fun cancel(jobId: Long): ReminderSyncResult {
+        cancelJobReminders(jobId)
+        return ReminderSyncResult(4, 0, false)
+    }
 
     // Default status izin dalam sesi demo
     var notificationPermissionStatus: PermissionStatus = PermissionStatus.NotRequested

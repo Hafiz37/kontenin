@@ -28,7 +28,7 @@ sealed interface CatalogDetailState {
 /**
  * Extension functions untuk konversi dari CatalogGateway state ke UI state.
  */
-internal fun <T> CatalogState<T>.toListState(retryAction: () -> Unit): CatalogListState = when (this) {
+internal fun CatalogState<List<CatalogEvent>>.toListState(retryAction: () -> Unit): CatalogListState = when (this) {
     is CatalogState.Loading -> CatalogListState.Loading
     is CatalogState.Success -> {
         val list = this.data

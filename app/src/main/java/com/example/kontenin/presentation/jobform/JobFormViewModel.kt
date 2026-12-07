@@ -33,6 +33,7 @@ class JobFormViewModel(
     private val jobId: Long,
     mode: String,
     private val reminderGateway: ReminderGateway,
+    private val jobMutationCoordinator: com.example.kontenin.domain.JobMutationCoordinator,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
 
@@ -520,7 +521,7 @@ class JobFormViewModel(
     }
 
     fun onSaveClick() {
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.isSaved || _uiState.value.isLoading) return
         val state = _uiState.value
 
         // Normalisasi acara dan sumber job sebelum simpan (FE-10)
@@ -679,20 +680,19 @@ class JobFormViewModel(
 
     private suspend fun saveJobInternal(draft: JobDraft) {
         updateState { copy(isLoading = true) }
-        val result = when (_uiState.value.mode) {
-            FormMode.Edit -> jobGateway.updateJob(jobId, draft)
-            else -> jobGateway.saveJob(draft)
+        val outcome = when (_uiState.value.mode) {
+            FormMode.Edit -> jobMutationCoordinator.updateJobWithReminderResult(jobId, draft)
+            else -> jobMutationCoordinator.saveJobWithReminderResult(draft)
         }
 
-        when (result) {
+        when (outcome.result) {
             is JobResult.Success -> {
-                val reminderResult = reminderGateway.scheduleJobReminders(result.job)
                 updateState {
                     copy(
                         isLoading = false,
                         isSaved = true,
-                        hasSkippedReminders = reminderResult.skippedCount > 0,
-                        skippedRemindersCount = reminderResult.skippedCount
+                        hasSkippedReminders = (outcome.reminderSync?.skipped ?: 0) > 0,
+                        skippedRemindersCount = outcome.reminderSync?.skipped ?: 0
                     )
                 }
             }
@@ -700,7 +700,7 @@ class JobFormViewModel(
                 updateState {
                     copy(
                         isLoading = false,
-                        saveErrorMessage = result.message
+                        saveErrorMessage = outcome.result.message
                     )
                 }
             }

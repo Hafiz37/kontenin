@@ -45,8 +45,10 @@ class CatalogSelectionTest {
 
     @Test
     fun fillDraft_selectEventFromCatalog_onlyAcaraChanges() {
+        val jobs = DemoJobGateway(com.example.kontenin.util.SystemClock())
         val viewModel = JobFormViewModel(
-            jobGateway = DemoJobGateway(),
+            jobGateway = jobs,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobs, DemoReminderGateway()),
             savedStateHandle = SavedStateHandle(),
             jobId = 0L,
             mode = Routes.MODE_ADD,
@@ -77,8 +79,10 @@ class CatalogSelectionTest {
 
     @Test
     fun cancelCatalog_draftRemainsIntact() {
+        val jobs = DemoJobGateway(com.example.kontenin.util.SystemClock())
         val viewModel = JobFormViewModel(
-            jobGateway = DemoJobGateway(),
+            jobGateway = jobs,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobs, DemoReminderGateway()),
             savedStateHandle = SavedStateHandle(),
             jobId = 0L,
             mode = Routes.MODE_ADD,
@@ -102,8 +106,10 @@ class CatalogSelectionTest {
     @Test
     fun recreateFormDuringCatalog_resultAppliedOnce_andInvalidResultRejected() {
         val savedStateHandle = SavedStateHandle()
+        val jobs = DemoJobGateway(com.example.kontenin.util.SystemClock())
         val viewModel = JobFormViewModel(
-            jobGateway = DemoJobGateway(),
+            jobGateway = jobs,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobs, DemoReminderGateway()),
             savedStateHandle = savedStateHandle,
             jobId = 0L,
             mode = Routes.MODE_ADD,

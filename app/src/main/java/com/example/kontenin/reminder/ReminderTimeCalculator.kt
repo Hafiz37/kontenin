@@ -94,7 +94,7 @@ class ReminderTimeCalculator(
         return skipped
     }
 
-    fun calculateNextAlarm(kind: ReminderKind, eventDateEpochDay: Long, jamMulaiMenit: Int): Long? {
+    fun calculateNextAlarm(kind: ReminderKind, eventDateEpochDay: Long, jamMulaiMenit: Int, includePast: Boolean = false): Long? {
         val eventDate = LocalDate.ofEpochDay(eventDateEpochDay)
         val eventTimeMillis = eventDate
             .atTime(jamMulaiMenit / 60, jamMulaiMenit % 60)
@@ -122,6 +122,6 @@ class ReminderTimeCalculator(
         }
 
         val now = clock.nowEpochMillis()
-        return if (triggerTime > now) triggerTime else null
+        return if (includePast || triggerTime > now) triggerTime else null
     }
 }

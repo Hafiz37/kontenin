@@ -22,6 +22,14 @@ import com.example.kontenin.ui.catalog.CatalogListScreen
 import com.example.kontenin.ui.theme.KonteninTheme
 import com.example.kontenin.contract.CatalogEvent
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
 internal object FakeCatalogData {
     val events: List<CatalogEvent> = listOf(
         CatalogEvent(id = "akad", name = "Akad", description = "Pelaksanaan akad nikah."),
@@ -31,13 +39,6 @@ internal object FakeCatalogData {
 
     fun findById(id: String?): CatalogEvent? = events.firstOrNull { it.id == id }
 }
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CatalogFragmentTest {
@@ -144,7 +145,8 @@ class CatalogFragmentTest {
                         ) {
                             KonteninTheme {
                                 CatalogListScreen(
-                                    events = FakeCatalogData.events,
+                                    listState = com.example.kontenin.presentation.catalog.CatalogListState.Success(FakeCatalogData.events),
+                                    onRetry = {},
                                     onNavigateBack = {},
                                     onEventClick = {},
                                 )
@@ -184,7 +186,8 @@ class CatalogFragmentTest {
                             KonteninTheme {
                                 CatalogDetailScreen(
                                     catalogId = "resepsi",
-                                    event = FakeCatalogData.findById("resepsi"),
+                                    detailState = com.example.kontenin.presentation.catalog.CatalogDetailState.Success(FakeCatalogData.findById("resepsi")!!),
+                                    onRetry = {},
                                     onNavigateBack = {},
                                 )
                             }

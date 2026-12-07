@@ -1,0 +1,27 @@
+{'tests': 214, 'failures': 0, 'errors': 0, 'skipped': 0}
+com.example.kontenin.presentation.HomeRulesTest: 9 tests, 0 failures
+com.example.kontenin.presentation.AutocompleteRulesTest: 8 tests, 0 failures
+com.example.kontenin.presentation.RecapViewModelTest: 2 tests, 0 failures
+com.example.kontenin.backup.BackupValidationTest: 10 tests, 0 failures
+com.example.kontenin.reminder.ReminderRecoveryTest: 12 tests, 0 failures
+com.example.kontenin.presentation.JobFormReminderTest: 9 tests, 0 failures
+com.example.kontenin.ExampleUnitTest: 1 tests, 0 failures
+com.example.kontenin.util.DisplayFormatterTest: 16 tests, 0 failures
+com.example.kontenin.demo.DemoConflictRulesTest: 9 tests, 0 failures
+com.example.kontenin.domain.ConflictRulesTest: 2 tests, 0 failures
+com.example.kontenin.ThemeTokensTest: 6 tests, 0 failures
+com.example.kontenin.presentation.JobFormValidatorTest: 15 tests, 0 failures
+com.example.kontenin.reminder.ReminderTimeCalculatorTest: 8 tests, 0 failures
+com.example.kontenin.presentation.JobFormViewModelTest: 17 tests, 0 failures
+com.example.kontenin.contract.BackendFoundationTest: 4 tests, 0 failures
+com.example.kontenin.presentation.JobDetailViewModelTest: 14 tests, 0 failures
+com.example.kontenin.util.DatePickerConverterTest: 6 tests, 0 failures
+com.example.kontenin.data.CatalogGatewayTest: 16 tests, 0 failures
+com.example.kontenin.domain.JobMutationCoordinatorTest: 6 tests, 0 failures
+com.example.kontenin.presentation.SettingsViewModelTest: 9 tests, 0 failures
+com.example.kontenin.demo.DemoVerificationTest: 5 tests, 0 failures
+com.example.kontenin.presentation.BackupControllerTest: 10 tests, 0 failures
+com.example.kontenin.presentation.PaymentValidatorTest: 7 tests, 0 failures
+com.example.kontenin.ComponentsTest: 6 tests, 0 failures
+com.example.kontenin.presentation.RecapCalculatorTest: 6 tests, 0 failures
+com.example.kontenin.data.CatalogServerIntegrationTest: 1 tests, 0 failures

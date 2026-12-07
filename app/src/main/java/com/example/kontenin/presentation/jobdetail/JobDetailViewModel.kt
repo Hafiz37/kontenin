@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 class JobDetailViewModel(
     private val jobGateway: JobGateway,
     private val externalActionGateway: ExternalActionGateway,
+    private val jobMutationCoordinator: com.example.kontenin.domain.JobMutationCoordinator,
     val jobId: Long,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
 ) : ViewModel() {
@@ -121,7 +122,7 @@ class JobDetailViewModel(
 
         viewModelScope.launch(dispatcher) {
             _uiState.update { it.copy(isUpdatingPayment = true) }
-            val result = jobGateway.updatePayment(jobId, job.fee)
+            val result = jobMutationCoordinator.updatePaymentWithReminderResult(jobId, job.fee).result
             _uiState.update { it.copy(isUpdatingPayment = false) }
 
             when (result) {
@@ -188,10 +189,10 @@ class JobDetailViewModel(
 
         viewModelScope.launch(dispatcher) {
             _uiState.update { it.copy(isUpdatingPayment = true) }
-            val result = jobGateway.updatePayment(jobId, newDibayar)
+            val outcome = jobMutationCoordinator.updatePaymentWithReminderResult(jobId, newDibayar)
             _uiState.update { it.copy(isUpdatingPayment = false) }
 
-            when (result) {
+            when (outcome.result) {
                 is PaymentUpdateResult.Success -> {
                     lastPaymentAction = null
                     _uiState.update {
@@ -206,7 +207,7 @@ class JobDetailViewModel(
                     lastPaymentAction = { onPaymentDialogConfirm() }
                     _uiState.update {
                         it.copy(
-                            userMessage = result.message.ifBlank { "Gagal memperbarui pembayaran" },
+                            userMessage = outcome.result.message.ifBlank { "Gagal memperbarui pembayaran" },
                             snackbarActionLabel = "Coba lagi",
                         )
                     }
@@ -226,20 +227,20 @@ class JobDetailViewModel(
     }
 
     fun onDeleteConfirm() {
+        if (_uiState.value.isDeleting || _uiState.value.isDeleted) return
         viewModelScope.launch(dispatcher) {
             _uiState.update { it.copy(isDeleting = true) }
-            val result = jobGateway.deleteJob(jobId)
+            val outcome = jobMutationCoordinator.deleteJobWithReminderResult(jobId)
             _uiState.update { it.copy(isDeleting = false, showDeleteDialog = false) }
 
-            when (result) {
+            when (outcome.result) {
                 is DeleteResult.Success -> {
                     _uiState.update { it.copy(isDeleted = true) }
                 }
                 is DeleteResult.Error -> {
-                    // Detail tetap terbuka, tampilkan pesan error
                     _uiState.update {
                         it.copy(
-                            userMessage = result.message.ifBlank { "Gagal menghapus job" },
+                            userMessage = outcome.result.message.ifBlank { "Gagal menghapus job" },
                         )
                     }
                 }

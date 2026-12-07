@@ -39,6 +39,7 @@ class JobFormViewModelTest {
             jobId = 0L,
             mode = Routes.MODE_ADD,
             reminderGateway = reminderGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(gateway, reminderGateway),
             dispatcher = kotlinx.coroutines.Dispatchers.Unconfined
         )
     }
@@ -432,6 +433,7 @@ class JobFormViewModelTest {
             savedStateHandle = androidx.lifecycle.SavedStateHandle(),
             jobId = savedJob.id,
             reminderGateway = com.example.kontenin.demo.DemoReminderGateway(),
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(gateway, com.example.kontenin.demo.DemoReminderGateway()),
             mode = Routes.MODE_EDIT,
             dispatcher = kotlinx.coroutines.Dispatchers.Unconfined
         )

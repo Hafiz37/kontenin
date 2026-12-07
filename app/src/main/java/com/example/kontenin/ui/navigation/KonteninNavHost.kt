@@ -19,6 +19,7 @@ import com.example.kontenin.ui.screens.jobform.JobFormScreen
 import com.example.kontenin.ui.screens.recap.RecapScreen
 import com.example.kontenin.ui.screens.settings.SettingsScreen
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -42,6 +43,25 @@ fun KonteninNavHost(
 ) {
     val jobNotFoundMsg = stringResource(com.example.kontenin.R.string.err_job_not_found)
     val remindersSkippedMsg = stringResource(com.example.kontenin.R.string.snackbar_reminders_skipped)
+
+    // This host survives form/detail navigation, so a successful write can leave
+    // the screen while its reminder warning and recovery action remain visible.
+    androidx.compose.runtime.LaunchedEffect(appContainer) {
+        appContainer.jobMutationCoordinator.needsRecovery.collectLatest { needed ->
+            if (needed) {
+                do {
+                    val action = snackbarHostState.showSnackbar(
+                        message = "Data tersimpan, tetapi pengingat belum tersinkron.",
+                        actionLabel = "Pulihkan",
+                        withDismissAction = true,
+                        duration = androidx.compose.material3.SnackbarDuration.Indefinite
+                    )
+                    if (action != androidx.compose.material3.SnackbarResult.ActionPerformed) break
+                    val result = appContainer.reminderRecovery.recover(com.example.kontenin.contract.RecoveryReason.RETRY)
+                } while (result.needsRecovery)
+            }
+        }
+    }
 
     NavHost(
         navController = navController,

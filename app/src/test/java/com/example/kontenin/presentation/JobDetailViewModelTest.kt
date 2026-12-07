@@ -54,6 +54,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = createdJob.id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -84,6 +85,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = 999999L,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -116,6 +118,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = saveResult.job.id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -144,6 +147,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = saveResult.job.id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -173,6 +177,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = saveResult.job.id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -210,6 +215,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = saveResult.job.id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -245,6 +251,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -282,6 +289,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -324,6 +332,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -365,6 +374,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -417,6 +427,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -459,6 +470,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -500,6 +512,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -539,6 +552,7 @@ class JobDetailViewModelTest {
         val viewModel = JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, com.example.kontenin.demo.DemoReminderGateway(fixedClock)),
             jobId = id,
             dispatcher = Dispatchers.Unconfined,
         )

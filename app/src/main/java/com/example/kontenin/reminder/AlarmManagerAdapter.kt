@@ -23,10 +23,19 @@ class AlarmManagerAdapter(
 ) : ReminderAlarmPort {
 
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    private val registeredKeys = mutableSetOf<ReminderKey>()
+    // Persist identities before calling the OS so recovery can reconcile a
+    // deleted job even if the process dies between its commit and cancellation.
+    private val registry = context.getSharedPreferences("reminder_keys_$receiverAction", Context.MODE_PRIVATE)
+    private fun readKeys(): Set<ReminderKey> = registry.getStringSet("keys", emptySet()).orEmpty()
+        .mapNotNull { ReminderIdentity.fromUri(android.net.Uri.parse(it)) }.toSet()
+    private fun remember(key: ReminderKey, add: Boolean): Boolean {
+        val keys = readKeys().toMutableSet()
+        if (add) keys.add(key) else keys.remove(key)
+        return registry.edit().putStringSet("keys", keys.map { ReminderIdentity.toUri(it).toString() }.toSet()).commit()
+    }
 
     override suspend fun registeredKeys(): Set<ReminderKey> {
-        return withContext(dispatcher) { registeredKeys.toSet() }
+        return withContext(dispatcher) { readKeys() }
     }
 
     override suspend fun capabilities(): ReminderCapabilities {
@@ -42,7 +51,9 @@ class AlarmManagerAdapter(
             val key = alarm.key
             val triggerAtMillis = alarm.triggerAtMillis
             
-            val intent = createIntent(key)
+            if (!remember(key, true)) return@withContext AlarmResult.Failed
+            cancelLegacyIntent(key)
+            val intent = createIntent(key).putExtra("trigger_at", triggerAtMillis)
             val requestCode = ReminderIdentity.generateUniqueRequestCode(key.jobId, key.kind)
             
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -70,7 +81,6 @@ class AlarmManagerAdapter(
                         pendingIntent
                     )
                 }
-                registeredKeys.add(key)
                 AlarmResult.Scheduled(if (useExact) AlarmPrecision.EXACT else AlarmPrecision.INEXACT)
             } catch (e: SecurityException) {
                 if (precision == AlarmPrecision.EXACT && exactAllowed) {
@@ -80,7 +90,6 @@ class AlarmManagerAdapter(
                             triggerAtMillis,
                             pendingIntent
                         )
-                        registeredKeys.add(key)
                         AlarmResult.Scheduled(AlarmPrecision.INEXACT)
                     } catch (e2: Exception) {
                         AlarmResult.Failed
@@ -109,8 +118,10 @@ class AlarmManagerAdapter(
             try {
                 alarmManager.cancel(pendingIntent)
                 pendingIntent.cancel()
-                registeredKeys.remove(key)
-                AlarmResult.Cancelled
+                cancelLegacyIntent(key)
+                val notifications = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                notifications.cancel(ReminderIdentity.toNotificationTag(key), key.jobId.toInt())
+                if (remember(key, false)) AlarmResult.Cancelled else AlarmResult.Failed
             } catch (e: Exception) {
                 AlarmResult.Failed
             }
@@ -119,7 +130,15 @@ class AlarmManagerAdapter(
 
     private fun createIntent(key: ReminderKey): Intent {
         val uri = ReminderIdentity.toUri(key)
-        return Intent(receiverAction).setData(uri)
+        return Intent(receiverAction).setData(uri).setClass(context, ReminderReceiver::class.java)
+    }
+
+    private fun cancelLegacyIntent(key: ReminderKey) {
+        val old = PendingIntent.getBroadcast(context,
+            ReminderIdentity.toPendingIntentRequestCode(key),
+            Intent(receiverAction).setData(ReminderIdentity.toUri(key)),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+        old?.let { alarmManager.cancel(it); it.cancel() }
     }
 
     private fun checkNotificationPermission(): Boolean {

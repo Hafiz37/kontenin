@@ -30,8 +30,8 @@ class JobNotificationFactory(private val context: Context) {
 
     fun build(key: ReminderKey, job: Job): Notification {
         val coupleName = "${job.namaPengantin1} & ${job.namaPengantin2}"
-        val dateFormat = SimpleDateFormat("EEE, dd MMM yyyy", Locale("id", "ID"))
-        val dateStr = dateFormat.format(Date(job.tanggal))
+        val dateStr = java.time.LocalDate.ofEpochDay(job.tanggal)
+            .format(java.time.format.DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", Locale("id", "ID")))
         
         val hours = job.jamMulaiMenit / 60
         val minutes = job.jamMulaiMenit % 60

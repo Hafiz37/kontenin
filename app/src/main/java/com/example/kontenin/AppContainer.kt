@@ -34,7 +34,18 @@ class AppContainer(
 ) {
     /** Core stream service; URI/picker integration remains BE-18. */
     val backupEngine = database?.let {
-        com.example.kontenin.backup.BackupEngine(it.jobDao(), reminderScheduler, reminderRecovery, clock)
+        // Always acquire the coordinator gate before the DAO gate. Recovery
+        // inside import already holds it, so it must not acquire it a second time.
+        val lockedRecovery = object : ReminderRecovery {
+            override suspend fun recover(reason: RecoveryReason) = jobMutationCoordinator.recoverWhileLocked(reason)
+        }
+        val engine = com.example.kontenin.backup.BackupEngine(it.jobDao(), reminderScheduler, lockedRecovery, clock)
+        object : com.example.kontenin.contract.BackupEngine by engine {
+            override suspend fun commit(token: ImportSnapshotToken) =
+                jobMutationCoordinator.withReminderLock { engine.commit(token) }
+            override suspend fun retryReminderRecovery() =
+                jobMutationCoordinator.withReminderLock { engine.retryReminderRecovery() }
+        }
     }
 
     fun attachExternalActionHost(host: com.example.kontenin.platform.ExternalActionHost) {
@@ -65,7 +76,8 @@ class AppContainer(
             savedStateHandle = savedStateHandle,
             jobId = jobId,
             mode = mode,
-            reminderGateway = reminderGateway
+            reminderGateway = reminderGateway,
+            jobMutationCoordinator = jobMutationCoordinator
         )
     }
 
@@ -74,6 +86,7 @@ class AppContainer(
         return com.example.kontenin.presentation.jobdetail.JobDetailViewModel(
             jobGateway = jobGateway,
             externalActionGateway = externalActionGateway,
+            jobMutationCoordinator = jobMutationCoordinator,
             jobId = jobId
         )
     }

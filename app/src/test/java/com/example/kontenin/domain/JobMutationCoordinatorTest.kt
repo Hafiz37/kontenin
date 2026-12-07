@@ -5,6 +5,7 @@ import com.example.kontenin.model.Job
 import com.example.kontenin.model.JobDraft
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -96,4 +97,50 @@ class JobMutationCoordinatorTest {
         assertEquals(DeleteResult.Success, coordinator.deleteJob(1L))
         assertEquals(PaymentUpdateResult.Success(job), coordinator.updatePayment(1L, 100L))
     }
+    @Test fun editCancelsBeforeSchedulingReplacement() = runBlocking {
+        val calls = mutableListOf<String>()
+        val scheduler = object : ReminderScheduler {
+            override suspend fun cancel(jobId: Long): ReminderSyncResult {
+                calls += "cancel:$jobId"
+                return ReminderSyncResult(4, 0, false)
+            }
+            override suspend fun schedule(job: Job): ReminderSyncResult {
+                calls += "schedule:${job.id}"
+                return ReminderSyncResult(4, 0, false)
+            }
+        }
+        JobMutationCoordinator(gateway, scheduler).updateJobWithReminderResult(1, draft)
+        assertEquals(listOf("cancel:1", "schedule:1"), calls)
+    }
+
+    @Test fun recoveryWaitsForPostCommitSyncAndRetryNeverInserts() = runBlocking {
+        val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var recovered = false
+        val scheduler = object : ReminderScheduler, ReminderRecovery {
+            override suspend fun schedule(job: Job): ReminderSyncResult {
+                entered.complete(Unit)
+                release.await()
+                return ReminderSyncResult(0, 0, true)
+            }
+            override suspend fun cancel(jobId: Long) = ReminderSyncResult(4, 0, false)
+            override suspend fun recover(reason: RecoveryReason): ReminderSyncResult {
+                recovered = true
+                return ReminderSyncResult(4, 0, false)
+            }
+        }
+        val coordinator = JobMutationCoordinator(gateway, scheduler)
+        val save = async { coordinator.saveJobWithReminderResult(draft) }
+        entered.await()
+        val retry = async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            coordinator.recover(RecoveryReason.RETRY)
+        }
+        assertFalse(recovered)
+        release.complete(Unit)
+        assertTrue(save.await().needsRecovery)
+        assertFalse(retry.await().needsRecovery)
+        assertFalse(coordinator.needsRecovery.value)
+        assertEquals(1, saves)
+    }
+
 }

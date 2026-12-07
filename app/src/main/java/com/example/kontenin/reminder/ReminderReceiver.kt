@@ -3,48 +3,40 @@ package com.example.kontenin.reminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.example.kontenin.KonteninApplication
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import android.app.NotificationManager
+import android.util.Log
+import com.example.kontenin.appContainer
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.launch
 
 class ReminderReceiver : BroadcastReceiver() {
-
     override fun onReceive(context: Context, intent: Intent) {
-        val uri = intent.data ?: return
-        val key = ReminderIdentity.fromUri(uri) ?: return
-
-        val appContainer = (context.applicationContext as KonteninApplication).container
-
+        val key = intent.data?.let(ReminderIdentity::fromUri) ?: return
+        val triggerAt = intent.getLongExtra("trigger_at", Long.MIN_VALUE)
+        if (triggerAt == Long.MIN_VALUE) return
         val pendingResult = goAsync()
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-        scope.launch {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val job = appContainer.jobGateway.observeJob(key.jobId).firstOrNull()
-                
-                if (job == null) {
-                    pendingResult.finish()
-                    return@launch
+                withTimeout(8_000) {
+                    val container = context.appContainer
+                    container.jobMutationCoordinator.withReminderLock {
+                        val job = container.jobGateway.observeJob(key.jobId).firstOrNull() ?: return@withReminderLock
+                        val expected = container.reminderTimeCalculator.calculateNextAlarm(
+                            key.kind, job.tanggal, job.jamMulaiMenit, includePast = true)
+                        val now = container.clock.nowEpochMillis()
+                        val eventAt = java.time.LocalDate.ofEpochDay(job.tanggal)
+                            .atTime(job.jamMulaiMenit / 60, job.jamMulaiMenit % 60)
+                            .atZone(java.time.ZoneId.of("Asia/Jakarta")).toInstant().toEpochMilli()
+                        // Reject queued alarms for an edited/deleted job, but allow
+                        // normal OS delay: a due alarm is necessarily in the past.
+                        if (expected != triggerAt || now < triggerAt || now >= eventAt) return@withReminderLock
+                        val notification = JobNotificationFactory(context).build(key, job)
+                        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                        manager.notify(ReminderIdentity.toNotificationTag(key), key.jobId.toInt(), notification)
+                    }
                 }
-
-                val alarmTrigger = appContainer.reminderTimeCalculator.calculateNextAlarm(key.kind, job.tanggal, job.jamMulaiMenit)
-                if (alarmTrigger == null) {
-                    pendingResult.finish()
-                    return@launch
-                }
-
-                val factory = JobNotificationFactory(context)
-                val notification = factory.build(key, job)
-                
-                val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                notificationManager.notify(
-                    ReminderIdentity.toNotificationTag(key),
-                    key.jobId.toInt(),
-                    notification
-                )
+            } catch (e: Exception) {
+                Log.w("ReminderDelivery", "Unable to deliver reminder", e)
             } finally {
                 pendingResult.finish()
             }

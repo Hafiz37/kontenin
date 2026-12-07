@@ -96,8 +96,10 @@ class CatalogNetworkJourneyTest {
     @Test
     fun catalogSelectionIntegratesWithJobForm_draftRemainsIntact() {
         // This test verifies the BE-13 contract still works with real catalog
+        val jobs = DemoJobGateway(com.example.kontenin.util.SystemClock())
         val viewModel = JobFormViewModel(
-            jobGateway = DemoJobGateway(),
+            jobGateway = jobs,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobs, DemoReminderGateway()),
             savedStateHandle = SavedStateHandle(),
             jobId = 0L,
             mode = Routes.MODE_ADD,

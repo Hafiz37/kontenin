@@ -28,7 +28,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -36,9 +37,12 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
+import androidx.fragment.app.commit
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.initializer
 import com.example.kontenin.R
 import com.example.kontenin.contract.CatalogEvent
 import com.example.kontenin.contract.CatalogFailure
@@ -56,7 +60,11 @@ class CatalogListFragment : Fragment() {
 
     private val viewModel: CatalogViewModel by viewModels(
         ownerProducer = { requireActivity() },
-        factoryProducer = { (requireActivity().applicationContext as com.example.kontenin.KonteninApplication).container.createCatalogViewModel() }
+        factoryProducer = {
+            androidx.lifecycle.viewmodel.viewModelFactory {
+                initializer { (requireActivity().applicationContext as com.example.kontenin.KonteninApplication).container.createCatalogViewModel() }
+            }
+        }
     )
 
     override fun onCreateView(
@@ -70,7 +78,7 @@ class CatalogListFragment : Fragment() {
             )
             setContent {
                 KonteninTheme {
-                    val listState by viewModel.listState.observeAsState(CatalogListState.Loading)
+                    val listState by viewModel.listState.collectAsStateWithLifecycle()
                     CatalogListScreen(
                         listState = listState,
                         onNavigateBack = {
@@ -253,14 +261,14 @@ private fun ErrorContent(
             text = message,
             style = customType.body,
             color = colors.error,
-            textAlign = androidx.compose.ui.text.TextAlign.Center,
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(spacing.space2))
         Text(
             text = offlineMessage,
             style = customType.bodySmall,
             color = colors.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.TextAlign.Center,
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(spacing.space3))
         KonteninPrimaryButton(

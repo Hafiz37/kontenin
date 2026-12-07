@@ -45,6 +45,7 @@ class JobFormReminderTest {
             jobId = jobId,
             mode = mode,
             reminderGateway = reminderGateway,
+            jobMutationCoordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, reminderGateway),
             dispatcher = Dispatchers.Unconfined
         )
     }
@@ -215,4 +216,29 @@ class JobFormReminderTest {
         assertTrue(viewModel.uiState.value.isSaved)
         assertEquals(before + 1, jobGateway.observeAllJobs().first().size)
     }
+    @Test fun `scheduler failure preserves saved state and retry never duplicates job`() = runBlocking {
+        val scheduler = object : com.example.kontenin.contract.ReminderScheduler,
+            com.example.kontenin.contract.ReminderRecovery {
+            override suspend fun schedule(job: com.example.kontenin.model.Job) =
+                com.example.kontenin.contract.ReminderSyncResult(0, 0, true)
+            override suspend fun cancel(jobId: Long) = com.example.kontenin.contract.ReminderSyncResult(4, 0, false)
+            override suspend fun recover(reason: com.example.kontenin.contract.RecoveryReason) =
+                com.example.kontenin.contract.ReminderSyncResult(4, 0, false)
+        }
+        val coordinator = com.example.kontenin.domain.JobMutationCoordinator(jobGateway, scheduler)
+        reminderGateway.notificationPermissionStatus = PermissionStatus.Granted
+        val vm = JobFormViewModel(jobGateway, SavedStateHandle(), 0, Routes.MODE_ADD,
+            reminderGateway, coordinator, Dispatchers.Unconfined)
+        val before = jobGateway.observeAllJobs().first().size
+        fillValidForm(vm)
+        vm.onSaveClick()
+        assertTrue(vm.uiState.value.isSaved)
+        assertNull(vm.uiState.value.saveErrorMessage)
+        assertTrue(coordinator.needsRecovery.value)
+        vm.onSaveClick()
+        coordinator.recover(com.example.kontenin.contract.RecoveryReason.RETRY)
+        assertEquals(before + 1, jobGateway.observeAllJobs().first().size)
+        assertFalse(coordinator.needsRecovery.value)
+    }
+
 }

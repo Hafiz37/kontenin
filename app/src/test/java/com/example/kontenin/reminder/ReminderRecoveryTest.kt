@@ -119,6 +119,7 @@ class ReminderRecoveryTest {
 
         assertEquals(result1.scheduled, result2.scheduled)
         assertEquals(result1.skipped, result2.skipped)
+        assertEquals(4, fakeAlarmPort.activeAlarms.size)
     }
 
     @Test
@@ -176,9 +177,41 @@ class ReminderRecoveryTest {
         assertTrue(fakeAlarmPort.registeredKeys.isEmpty())
     }
 
+    @Test fun `boot restores OS alarms even when registry survived`() = runBlocking {
+        jobGatewayFlow.value = listOf(createJob(1L))
+        scheduler.recover(RecoveryReason.STARTUP)
+        val before = fakeAlarmPort.activeAlarms.toMap()
+        fakeAlarmPort.activeAlarms.clear()
+        scheduler.recover(RecoveryReason.BOOT)
+        assertEquals(before, fakeAlarmPort.activeAlarms)
+    }
+
+    @Test fun `system timezone changes preserve WIB schedule`() = runBlocking {
+        val original = java.util.TimeZone.getDefault()
+        try {
+            jobGatewayFlow.value = listOf(createJob(1L))
+            scheduler.recover(RecoveryReason.STARTUP)
+            val before = fakeAlarmPort.activeAlarms.toMap()
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"))
+            scheduler.recover(RecoveryReason.STARTUP)
+            assertEquals(before, fakeAlarmPort.activeAlarms)
+        } finally { java.util.TimeZone.setDefault(original) }
+    }
+
+    @Test fun `clock moves forward and recovery cancels elapsed alarms`() = runBlocking {
+        jobGatewayFlow.value = listOf(createJob(1L))
+        scheduler.recover(RecoveryReason.STARTUP)
+        val later = ReminderSchedulerImpl(fakeAlarmPort,
+            ReminderTimeCalculator(FixedClock(Instant.parse("2026-11-21T00:00:00Z")))) { jobGateway }
+        val result = later.recover(RecoveryReason.STARTUP)
+        assertEquals(4, result.skipped)
+        assertTrue(fakeAlarmPort.activeAlarms.isEmpty())
+    }
+
     private class FakeReminderAlarmPort : ReminderAlarmPort {
         var registeredKeys = mutableSetOf<ReminderKey>()
         val scheduledAlarms = mutableListOf<ReminderAlarm>()
+        val activeAlarms = mutableMapOf<ReminderKey, Long>()
         val cancelledKeys = mutableSetOf<ReminderKey>()
 
         override suspend fun registeredKeys(): Set<ReminderKey> = registeredKeys
@@ -188,12 +221,14 @@ class ReminderRecoveryTest {
 
         override suspend fun schedule(alarm: ReminderAlarm, precision: AlarmPrecision): AlarmResult {
             scheduledAlarms.add(alarm)
+            activeAlarms[alarm.key] = alarm.triggerAtMillis
             registeredKeys.add(alarm.key)
             return AlarmResult.Scheduled(precision)
         }
 
         override suspend fun cancel(key: ReminderKey): AlarmResult {
             cancelledKeys.add(key)
+            activeAlarms.remove(key)
             registeredKeys.remove(key)
             return AlarmResult.Cancelled
         }
