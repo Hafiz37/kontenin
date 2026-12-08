@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.kontenin.R
 import com.example.kontenin.contract.PermissionStatus
 import com.example.kontenin.contract.SystemSettingsTarget
+import com.example.kontenin.data.settings.ThemeMode
 import com.example.kontenin.demo.DemoBackupFixtures
 import com.example.kontenin.presentation.settings.SettingsViewModel
 import com.example.kontenin.ui.components.KonteninOutlinedButton
@@ -54,6 +55,8 @@ fun SettingsScreen(
     snackbarHostState: SnackbarHostState,
     onSimulateNotificationTap: (jobId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeModeChange: (ThemeMode) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val backupUiState by viewModel.backupUiState.collectAsState()
@@ -185,6 +188,44 @@ fun SettingsScreen(
                     modifier = Modifier.padding(spacing.space4)
                 )
             }
+
+            // ── Seksi Tampilan (Mode Tema: Sistem / Terang / Gelap) ─────────
+            SettingsSectionHeader(title = "Tampilan")
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.space4, vertical = spacing.space2),
+                verticalArrangement = Arrangement.spacedBy(spacing.space2)
+            ) {
+                Text(
+                    text = "Mode Tema",
+                    style = KonteninTheme.typography.bodyLarge,
+                    color = colors.onSurface,
+                )
+                val options = listOf(
+                    ThemeMode.SYSTEM to "Sistem",
+                    ThemeMode.LIGHT to "Terang",
+                    ThemeMode.DARK to "Gelap",
+                )
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    options.forEachIndexed { index, (mode, label) ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = options.size
+                            ),
+                            onClick = { onThemeModeChange(mode) },
+                            selected = themeMode == mode,
+                            label = { Text(label) }
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = spacing.space2))
 
             // ── Seksi Izin ──────────────────────────────────────────────────
             SettingsSectionHeader(title = stringResource(R.string.settings_section_permission))

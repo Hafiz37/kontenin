@@ -8,7 +8,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.example.kontenin.data.settings.SettingsStore
+import com.example.kontenin.data.settings.ThemeMode
 import com.example.kontenin.platform.BackupDocumentCoordinator
 import com.example.kontenin.platform.ExternalActionHost
 import com.example.kontenin.platform.NotificationRouteHandler
@@ -60,12 +64,20 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
-            KonteninTheme {
+            val themeMode by settingsStore.themeModeFlow.collectAsState()
+            val isDarkTheme = when (themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            KonteninTheme(darkTheme = isDarkTheme) {
                 KonteninApp(
                     appContainer,
                     permissionCoordinator,
                     backupDocumentCoordinator,
-                    initialJobId = pendingJobId
+                    initialJobId = pendingJobId,
+                    themeMode = themeMode,
+                    onThemeModeChange = { settingsStore.setThemeMode(it) }
                 )
             }
         }

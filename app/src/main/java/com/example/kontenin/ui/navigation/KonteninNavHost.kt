@@ -41,6 +41,8 @@ fun KonteninNavHost(
     appContainer: AppContainer,
     permissionHost: com.example.kontenin.contract.PermissionRequestHost = com.example.kontenin.contract.CancelledPermissionRequestHost,
     backupDocumentCoordinator: com.example.kontenin.platform.BackupDocumentCoordinator? = null,
+    themeMode: com.example.kontenin.data.settings.ThemeMode = com.example.kontenin.data.settings.ThemeMode.SYSTEM,
+    onThemeModeChange: (com.example.kontenin.data.settings.ThemeMode) -> Unit = {},
 ) {
     val jobNotFoundMsg = stringResource(com.example.kontenin.R.string.err_job_not_found)
     val remindersSkippedMsg = stringResource(com.example.kontenin.R.string.snackbar_reminders_skipped)
@@ -128,6 +130,8 @@ fun KonteninNavHost(
             SettingsScreen(
                 viewModel = viewModel,
                 snackbarHostState = snackbarHostState,
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange,
                 onSimulateNotificationTap = { targetJobId ->
                     coroutineScope.launch {
                         val job = appContainer.jobGateway.observeJob(targetJobId).firstOrNull()

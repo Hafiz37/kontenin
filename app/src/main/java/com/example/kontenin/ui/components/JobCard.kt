@@ -59,7 +59,7 @@ fun JobCard(
             .background(MaterialTheme.colorScheme.surface)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
                 shape = cardShape
             )
             .semantics(mergeDescendants = true) {
@@ -152,7 +152,7 @@ fun JobCardCompact(
             .background(MaterialTheme.colorScheme.surface)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
                 shape = cardShape
             )
             .semantics(mergeDescendants = true) {
