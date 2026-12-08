@@ -1,8 +1,9 @@
 const path = require('node:path');
 const { createApp } = require('./app');
 const { loadCatalog } = require('./catalog');
+const { createDatabase } = require('./db');
 
-function startServer({ port = process.env.PORT || 3000, catalogPath } = {}) {
+function startServer({ port = process.env.PORT || 3000, catalogPath, dbPath } = {}) {
   const dataPath = catalogPath || process.env.EVENT_TYPES_FILE || path.join(__dirname, '..', 'data', 'event-types.json');
   let catalog;
   try {
@@ -11,7 +12,8 @@ function startServer({ port = process.env.PORT || 3000, catalogPath } = {}) {
     throw new Error(`Gagal memuat katalog acara dari ${dataPath}: ${error.message}`);
   }
 
-  const app = createApp({ catalog });
+  const db = createDatabase(dbPath);
+  const app = createApp({ catalog, db });
   return app.listen(port, '0.0.0.0', () => {
     console.log(`Kontenin catalog server listening on 0.0.0.0:${port}`);
   });

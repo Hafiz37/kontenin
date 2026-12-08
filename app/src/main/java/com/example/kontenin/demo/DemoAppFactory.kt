@@ -10,6 +10,7 @@ import com.example.kontenin.contract.ReminderScheduler
 import com.example.kontenin.contract.ReminderSyncResult
 import com.example.kontenin.contract.RecoveryReason
 import com.example.kontenin.data.remote.HttpCatalogGateway
+import com.example.kontenin.data.remote.RemoteJobGateway
 import com.example.kontenin.data.RoomBackupGateway
 import com.example.kontenin.data.RoomJobGateway
 import com.example.kontenin.domain.JobMutationCoordinator
@@ -37,7 +38,7 @@ object DemoAppFactory {
         }
 
         return if (database != null) {
-            val jobs = RoomJobGateway(database.jobDao(), clock)
+            val jobs = RemoteJobGateway.create(BuildConfig.CATALOG_BASE_URL)
 
             val alarmPort = AlarmManagerAdapter(
                 context = context!!.applicationContext,
