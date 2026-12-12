@@ -10,6 +10,9 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface JobApi {
+    @PUT("api/v1/jobs")
+    suspend fun replaceJobs(@Body jobs: List<com.example.kontenin.backup.BackupJob>): Response<JobListResponse>
+
     @GET("api/v1/jobs")
     suspend fun getAllJobs(): Response<JobListResponse>
 

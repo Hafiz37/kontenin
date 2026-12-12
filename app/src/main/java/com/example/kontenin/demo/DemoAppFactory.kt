@@ -10,6 +10,7 @@ import com.example.kontenin.contract.ReminderScheduler
 import com.example.kontenin.contract.ReminderSyncResult
 import com.example.kontenin.contract.RecoveryReason
 import com.example.kontenin.data.remote.HttpCatalogGateway
+import com.example.kontenin.data.remote.RemoteBackupGateway
 import com.example.kontenin.data.remote.RemoteJobGateway
 import com.example.kontenin.data.RoomBackupGateway
 import com.example.kontenin.data.RoomJobGateway
@@ -57,7 +58,7 @@ object DemoAppFactory {
             val scheduler = com.example.kontenin.reminder.ReminderSchedulerImpl(alarmPort, timeCalculator) { jobs }
             val coordinator = JobMutationCoordinator(jobs, scheduler)
             
-            val backupGateway = RoomBackupGateway(context.applicationContext, database, scheduler, coordinator, clock)
+            val backupGateway = RemoteBackupGateway(context.applicationContext, jobs, scheduler, coordinator, clock)
 
             val reminderGateway = AndroidReminderGateway(
                 context = context.applicationContext,

@@ -1,5 +1,6 @@
 package com.example.kontenin.data.remote
 
+import com.example.kontenin.BuildConfig
 import com.example.kontenin.contract.ConflictCheckResult
 import com.example.kontenin.contract.DeleteResult
 import com.example.kontenin.contract.JobGateway
@@ -34,13 +35,22 @@ class RemoteJobGateway(
         scope.launch { refresh() }
     }
 
+    suspend fun refreshStrict() {
+        val response = api.getAllJobs()
+        check(response.isSuccessful) { "Gagal memuat job (${response.code()})" }
+        jobsFlow.value = checkNotNull(response.body()).data.map { it.toModel() }
+    }
+
     suspend fun refresh() {
-        runCatching {
-            val response = api.getAllJobs()
-            if (response.isSuccessful) {
-                jobsFlow.value = response.body()?.data?.map { it.toModel() } ?: emptyList()
-            }
-        }
+        try { refreshStrict() }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { }
+    }
+
+    suspend fun replaceJobs(jobs: List<com.example.kontenin.backup.BackupJob>) {
+        val response = api.replaceJobs(jobs)
+        check(response.isSuccessful) { "Gagal memulihkan job (${response.code()})" }
+        jobsFlow.value = checkNotNull(response.body()).data.map { it.toModel() }
     }
 
     override fun observeAllJobs(): Flow<List<Job>> = jobsFlow
@@ -126,10 +136,26 @@ class RemoteJobGateway(
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
 
-        fun create(baseUrl: String, client: OkHttpClient = HttpCatalogGateway.newClient()): RemoteJobGateway {
+        fun create(
+            baseUrl: String,
+            client: OkHttpClient = HttpCatalogGateway.newClient(),
+            apiToken: String = BuildConfig.API_TOKEN
+        ): RemoteJobGateway {
+            val authedClient = if (apiToken.isNotBlank()) {
+                client.newBuilder()
+                    .addInterceptor { chain ->
+                        val request = chain.request().newBuilder()
+                            .header("Authorization", "Bearer $apiToken")
+                            .build()
+                        chain.proceed(request)
+                    }
+                    .build()
+            } else {
+                client
+            }
             val api = Retrofit.Builder()
                 .baseUrl(baseUrl)
-                .client(client)
+                .client(authedClient)
                 .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build()
                 .create(JobApi::class.java)

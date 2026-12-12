@@ -32,6 +32,23 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "API_TOKEN",
+            "\"${providers.gradleProperty("konteninApiToken").getOrElse("kontenin-dev-token")}\""
+        )
+    }
+
+    signingConfigs {
+        val storeFilePath = providers.gradleProperty("releaseStoreFile").orNull
+        if (!storeFilePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(storeFilePath)
+                storePassword = providers.gradleProperty("releaseStorePassword").orNull
+                keyAlias = providers.gradleProperty("releaseKeyAlias").orNull
+                keyPassword = providers.gradleProperty("releaseKeyPassword").orNull
+            }
+        }
     }
 
     buildTypes {
@@ -40,9 +57,9 @@ android {
                 catalogUrl("catalogDebugBaseUrl", "http://10.0.2.2:3000/", false))
         }
         release {
-            // No production deployment is defined yet; .invalid cannot masquerade as a live API.
             buildConfigField("String", "CATALOG_BASE_URL",
-                catalogUrl("catalogReleaseBaseUrl", "https://catalog.kontenin.invalid/", true))
+                catalogUrl("catalogReleaseBaseUrl", "https://api.kontenin.app/", true))
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

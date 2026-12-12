@@ -1,8 +1,26 @@
 # Server katalog Kontenin
 
-Server Express ini menyediakan katalog jenis acara yang bersifat baca saja. Server
-tidak memiliki endpoint untuk menerima job, data pelanggan, atau perubahan katalog
-melalui HTTP. Sumber katalog dikelola tim di `data/event-types.json`.
+Server Express menyediakan katalog acara publik serta penyimpanan job dan settings
+untuk penggunaan pribadi/demo terbatas. Semua pengguna token memiliki akses ke
+seluruh data; server ini belum memiliki isolasi akun untuk layanan publik.
+
+Job dan settings memerlukan `Authorization: Bearer TOKEN`. Atur `API_TOKEN`
+di server dan `-PkonteninApiToken=TOKEN` ketika membangun Android. Mode
+`NODE_ENV=production` menolak token development bawaan. Token di APK dapat diekstrak,
+sehingga hanya bagikan APK kepada pengguna yang dipercaya.
+
+`PUT /api/v1/jobs` menerima array snapshot job lengkap dan mengganti data dalam
+satu transaksi SQLite; kegagalan insert membatalkan seluruh penggantian. Endpoint
+ini digunakan restore Android dan mempertahankan ID serta timestamp job.
+
+Untuk hosting, gunakan HTTPS dan `DB_FILE` pada penyimpanan persisten. Cadangkan
+SQLite secara konsisten (termasuk WAL melalui SQLite backup API), jangan mengandalkan
+checkout Git sebagai backup database. File database yang sudah terlacak Git perlu
+dikeluarkan dari index secara terpisah; `.gitignore` hanya mencegah file baru.
+
+Rilis Android memerlukan URL server aktual melalui `-PcatalogReleaseBaseUrl=https://HOST/`
+dan signing properties `releaseStoreFile`, `releaseStorePassword`, `releaseKeyAlias`,
+serta `releaseKeyPassword`. Jangan menyimpan password atau token produksi di Git.
 
 ## Menjalankan
 

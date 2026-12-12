@@ -14,3 +14,8 @@
 .cxx
 local.properties
 .kotlin/
+
+# Runtime server database
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm

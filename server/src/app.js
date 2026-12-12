@@ -6,10 +6,53 @@ function parseId(rawId) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-function createApp({ catalog, getCatalog, db: providedDb } = {}) {
+function createApp({ catalog, getCatalog, db: providedDb, apiToken } = {}) {
   const app = express();
   const readCatalog = getCatalog || (() => catalog);
   const db = providedDb || createDatabase(':memory:');
+  const expectedToken = apiToken || process.env.API_TOKEN || 'kontenin-dev-token';
+
+  if (process.env.NODE_ENV === 'production' && expectedToken === 'kontenin-dev-token') {
+    throw new Error('API_TOKEN wajib dikonfigurasi untuk produksi');
+  }
+
+  function requireAuth(request, response, next) {
+    const authHeader = request.headers.authorization || '';
+    const match = /^Bearer\s+(.+)$/i.exec(authHeader);
+    if (!match || match[1] !== expectedToken) {
+      return response.status(401).json({
+        error: { code: 'UNAUTHORIZED', message: 'Autentikasi diperlukan' },
+      });
+    }
+    return next();
+  }
+
+  function validateJobBody(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return 'Data job tidak valid';
+    }
+    if (!body.namaPengantin1 || typeof body.namaPengantin1 !== 'string' || !body.namaPengantin1.trim()) {
+      return 'Nama pengantin 1 wajib diisi';
+    }
+    if (!Number.isSafeInteger(body.tanggal) || body.tanggal < 0) {
+      return 'Tanggal tidak valid';
+    }
+    if (!Number.isSafeInteger(body.jamMulaiMenit) || body.jamMulaiMenit < 0 || body.jamMulaiMenit >= 1440) {
+      return 'Jam mulai tidak valid';
+    }
+    if (!Number.isSafeInteger(body.durasiMenit) || body.durasiMenit <= 0) {
+      return 'Durasi harus lebih dari 0 menit';
+    }
+    const fee = body.fee === undefined ? 0 : Number(body.fee);
+    if (!Number.isSafeInteger(fee) || fee < 0) {
+      return 'Fee tidak boleh negatif';
+    }
+    const dibayar = body.dibayar === undefined ? 0 : Number(body.dibayar);
+    if (!Number.isSafeInteger(dibayar) || dibayar < 0 || dibayar > fee) {
+      return 'Nominal dibayar tidak valid';
+    }
+    return null;
+  }
 
   app.disable('x-powered-by');
   app.use(express.json());
@@ -42,7 +85,7 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.get('/api/v1/settings', (_request, response, next) => {
+  app.get('/api/v1/settings', requireAuth, (_request, response, next) => {
     try {
       const rows = db.prepare('SELECT key, value, updatedAt FROM settings ORDER BY key ASC').all();
       const data = Object.fromEntries(rows.map((r) => [r.key, r.value]));
@@ -52,7 +95,7 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.put('/api/v1/settings', (request, response, next) => {
+  app.put('/api/v1/settings', requireAuth, (request, response, next) => {
     try {
       const body = request.body || {};
       if (typeof body !== 'object' || Array.isArray(body)) {
@@ -76,7 +119,26 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.get('/api/v1/jobs', (_request, response, next) => {
+  app.put('/api/v1/jobs', requireAuth, (request, response, next) => {
+    const rows = request.body;
+    const columns = ['id', 'namaPengantin1', 'namaPengantin2', 'tanggal', 'jamMulaiMenit', 'durasiMenit', 'acara', 'alamat', 'shareloc', 'sumberJob', 'fee', 'dibayar', 'catatan', 'createdAt', 'updatedAt'];
+    if (!Array.isArray(rows) || rows.some(row => validateJobBody(row) ||
+        !Number.isSafeInteger(row.id) || row.id <= 0 ||
+        !Number.isSafeInteger(row.createdAt) || !Number.isSafeInteger(row.updatedAt) ||
+        columns.some(key => row[key] === undefined)) || new Set(rows.map(row => row.id)).size !== rows.length) {
+      return response.status(400).json({error: {code: 'VALIDATION_ERROR', message: 'Cadangan tidak valid'}});
+    }
+    try {
+      db.transaction(() => {
+        db.prepare('DELETE FROM jobs').run();
+        const insert = db.prepare(`INSERT INTO jobs (${columns.join(',')}) VALUES (${columns.map(() => '?').join(',')})`);
+        for (const row of rows) insert.run(...columns.map(key => row[key]));
+      })();
+      response.json({data: db.prepare('SELECT * FROM jobs ORDER BY id').all()});
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/v1/jobs', requireAuth, (_request, response, next) => {
     try {
       const rows = db.prepare('SELECT * FROM jobs ORDER BY tanggal ASC, jamMulaiMenit ASC, id ASC').all();
       response.status(200).json({ data: rows });
@@ -85,7 +147,7 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.get('/api/v1/jobs/:id', (request, response, next) => {
+  app.get('/api/v1/jobs/:id', requireAuth, (request, response, next) => {
     try {
       const id = parseId(request.params.id);
       if (!id) {
@@ -101,11 +163,12 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.post('/api/v1/jobs', (request, response, next) => {
+  app.post('/api/v1/jobs', requireAuth, (request, response, next) => {
     try {
       const body = request.body || {};
-      if (!body.namaPengantin1 || typeof body.tanggal !== 'number' || typeof body.jamMulaiMenit !== 'number' || typeof body.durasiMenit !== 'number') {
-        return response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Data job tidak lengkap' } });
+      const validationError = validateJobBody(body);
+      if (validationError) {
+        return response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: validationError } });
       }
       const now = Date.now();
       const info = db.prepare(`
@@ -136,7 +199,7 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.put('/api/v1/jobs/:id', (request, response, next) => {
+  app.put('/api/v1/jobs/:id', requireAuth, (request, response, next) => {
     try {
       const id = parseId(request.params.id);
       if (!id) {
@@ -147,8 +210,9 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
         return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Job tidak ditemukan' } });
       }
       const body = request.body || {};
-      if (!body.namaPengantin1 || typeof body.tanggal !== 'number' || typeof body.jamMulaiMenit !== 'number' || typeof body.durasiMenit !== 'number') {
-        return response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Data job tidak lengkap' } });
+      const validationError = validateJobBody(body);
+      if (validationError) {
+        return response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: validationError } });
       }
       const now = Date.now();
       db.prepare(`
@@ -179,7 +243,7 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.patch('/api/v1/jobs/:id/payment', (request, response, next) => {
+  app.patch('/api/v1/jobs/:id/payment', requireAuth, (request, response, next) => {
     try {
       const id = parseId(request.params.id);
       if (!id) {
@@ -190,7 +254,7 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
         return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Job tidak ditemukan' } });
       }
       const dibayar = Number(request.body?.dibayar);
-      if (!Number.isFinite(dibayar) || dibayar < 0 || dibayar > existing.fee) {
+      if (!Number.isSafeInteger(dibayar) || dibayar < 0 || dibayar > existing.fee) {
         return response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Nominal dibayar tidak valid' } });
       }
       db.prepare('UPDATE jobs SET dibayar = ?, updatedAt = ? WHERE id = ?').run(dibayar, Date.now(), id);
@@ -201,7 +265,7 @@ function createApp({ catalog, getCatalog, db: providedDb } = {}) {
     }
   });
 
-  app.delete('/api/v1/jobs/:id', (request, response, next) => {
+  app.delete('/api/v1/jobs/:id', requireAuth, (request, response, next) => {
     try {
       const id = parseId(request.params.id);
       if (!id) {
